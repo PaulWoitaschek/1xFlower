@@ -21,10 +21,6 @@
       <header>
         <div class="brand">
           <h1>Einmaleins-<span>Garten</span></h1>
-          <button class="who" id="whoBtn" aria-label="Profil wechseln">
-            <span class="ava l4" id="whoAva"></span>
-            <span id="whoName">Profil wählen</span>
-          </button>
         </div>
         <div class="stats">
           <button class="stat starbtn" id="starBtn" aria-label="Meine Sterne">
@@ -138,6 +134,17 @@
                 <button class="btn" id="hapticBtn">Vibration: an</button>
                 <span id="resetArea"></span>
               </div>
+              <div class="row">
+                <button class="btn" id="backupSave">Spielstand sichern</button>
+                <button class="btn" id="backupLoad">Spielstand laden</button>
+                <input
+                  type="file"
+                  id="backupFile"
+                  accept=".json,application/json"
+                  hidden
+                />
+              </div>
+              <p class="fnote" id="backupMsg" role="status"></p>
             </div>
           </div>
         </aside>
@@ -180,7 +187,10 @@
           </div>
           <div class="gside">
             <div class="gifts" id="residents" aria-label="Tiere am Teich"></div>
-            <div class="settings">
+            <button class="btn lockbtn" id="pondLock" hidden>
+              🔒 Einstellungen ändern (Eltern)
+            </button>
+            <div class="settings" id="pondSettings">
               <h3>Welche Wörter üben?</h3>
               <div class="chips" id="plevels"></div>
               <h3>Welche Strategie üben?</h3>
@@ -333,49 +343,31 @@
       </div>
     </div>
 
-    <div class="overlay" id="profiles" hidden>
-      <div
-        class="sheet psheet"
+    <div class="overlay" id="pin" hidden>
+      <form
+        class="sheet pinsheet"
+        id="pinForm"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="pTitle"
+        aria-labelledby="pinTitle"
       >
-        <h2 id="pTitle">Wer spielt?</h2>
-        <div class="plist" id="pList"></div>
-        <form class="pnew" id="pNewForm" hidden>
-          <label class="plabel" for="pNewName">Name</label>
-          <input
-            class="pinput"
-            id="pNewName"
-            maxlength="20"
-            autocomplete="off"
-            placeholder="z. B. Lena"
-          />
-          <span class="plabel">Deine Blume</span>
-          <div class="pick" id="pPick"></div>
-          <p class="perr" id="pErr" hidden>Bitte gib einen Namen ein.</p>
-          <div class="row">
-            <button class="big-go" type="submit" style="flex: 1">
-              Profil anlegen
-            </button>
-            <button class="btn" type="button" id="pCancel">Abbrechen</button>
-          </div>
-        </form>
-        <p class="pmsg" id="pMsg" role="status" hidden></p>
-        <div class="row pfoot">
-          <button class="btn" id="pExport">Spielstand sichern</button>
-          <button class="btn" id="pImport">Spielstand laden</button>
-          <input
-            type="file"
-            id="pFile"
-            accept=".json,application/json"
-            hidden
-          />
-          <button class="btn" id="pNewBtn">+ Neues Profil</button>
-          <button class="btn" id="pEditBtn">Profile bearbeiten</button>
-          <button class="btn" id="pClose">Schließen</button>
+        <h2 id="pinTitle">Eltern-PIN</h2>
+        <p id="pinText"></p>
+        <input
+          class="pinput pincode"
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="4"
+          aria-label="PIN"
+        />
+        <p class="perr" id="pinErr" role="alert" hidden></p>
+        <div class="row">
+          <button class="big-go" type="submit" style="flex: 1">OK</button>
+          <button class="btn" type="button" id="pinCancel">Abbrechen</button>
         </div>
-      </div>
+      </form>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

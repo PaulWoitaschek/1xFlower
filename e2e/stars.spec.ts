@@ -1,10 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function newProfile(page: Page) {
+async function start(page: Page) {
   await page.goto("/");
-  await page.locator("#pNewName").fill("Lena");
-  await page.getByRole("button", { name: "Profil anlegen" }).click();
-  await expect(page.locator("#profiles")).toBeHidden();
 }
 
 async function answer(page: Page, right = true) {
@@ -18,7 +15,7 @@ async function answer(page: Page, right = true) {
 
 test("ten tasks of a day bring a star", async ({ page }) => {
   await page.clock.install();
-  await newProfile(page);
+  await start(page);
   await expect(page.locator("#sStars")).toHaveText("0");
 
   for (let task = 1; task <= 10; task++) {
@@ -32,7 +29,7 @@ test("ten tasks of a day bring a star", async ({ page }) => {
 
   await expect(page.locator("#sStars")).toHaveText("1");
   await page.locator("#starBtn").click();
-  await expect(page.locator("#starTitle")).toHaveText("Sterne von Lena");
+  await expect(page.locator("#starTitle")).toHaveText("Meine Sterne");
   await expect(page.locator(".sday.now .stars .on")).toHaveCount(1);
   await expect(page.locator(".shero")).toContainText(
     "Noch 20 Aufgaben bis zum nächsten Stern heute.",
@@ -56,7 +53,7 @@ test("ten tasks of a day bring a star", async ({ page }) => {
 test("the parents see a note before the first day of practice", async ({
   page,
 }) => {
-  await newProfile(page);
+  await start(page);
   await page.locator("#starBtn").click();
   await expect(page.locator(".shero")).toContainText(
     "Noch 10 Aufgaben bis zum ersten Stern heute.",

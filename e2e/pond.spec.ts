@@ -69,8 +69,6 @@ test("the pond shows the cue and the keyboard and stays after a reload", async (
   page,
 }) => {
   await page.goto("/");
-  await page.locator("#pNewName").fill("Lena");
-  await page.getByRole("button", { name: "Profil anlegen" }).click();
   await page.locator("#modePond").click();
 
   await expect(page.locator("#modePond")).toHaveAttribute(
@@ -216,8 +214,6 @@ test("own words are saved, can be asked alone, and an unknown word has no senten
   page,
 }) => {
   await page.goto("/");
-  await page.locator("#pNewName").fill("Lena");
-  await page.getByRole("button", { name: "Profil anlegen" }).click();
   await page.locator("#modePond").click();
 
   await page.locator("#ownWords").fill("Hund\nSpiel-platz");

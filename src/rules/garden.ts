@@ -1,5 +1,6 @@
 import type { Day } from "./diary";
 import type { Farm } from "./farm";
+import type { Media } from "./media";
 import type { Orchard } from "./orchard";
 import type { Pond } from "./pond";
 
@@ -15,6 +16,8 @@ export interface Fact {
   watered?: number;
   /** index into the days a bloom stays fresh */
   gap?: number;
+  /** the highest level of a lily in the pond, see earn */
+  best?: number;
 }
 
 export type CritterKind = "bfly" | "bee" | "bug";
@@ -41,6 +44,8 @@ export interface Garden {
   orchard?: Orchard;
   /** the days of practice, by the day number of dayOf, see diaryOf */
   days?: Record<number, Day>;
+  /** the media time that the child earns in the pond, see mediaOf */
+  media?: Media;
 }
 
 export type Stage = "u" | "l0" | "l1" | "l2" | "l3" | "l4" | "wilt";

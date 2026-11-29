@@ -1,11 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { dayOf } from "../src/rules/garden";
 
-async function newProfile(page: Page) {
+async function start(page: Page) {
   await page.goto("/");
-  await page.locator("#pNewName").fill("Lena");
-  await page.getByRole("button", { name: "Profil anlegen" }).click();
-  await expect(page.locator("#profiles")).toBeHidden();
 }
 
 async function answer(page: Page, right = true) {
@@ -26,7 +23,7 @@ const mapPlant = (page: Page, a: number, b: number) =>
 test("a right answer grows the plant in the garden and on the map", async ({
   page,
 }) => {
-  await newProfile(page);
+  await start(page);
   await expect(page.locator("#mapCap")).toHaveText("0 von 100 blühen");
 
   const { a, b } = await answer(page);
@@ -42,7 +39,7 @@ test("a right answer grows the plant in the garden and on the map", async ({
 test("a wrong answer wilts the plant and asks for the right answer", async ({
   page,
 }) => {
-  await newProfile(page);
+  await start(page);
 
   const { a, b } = await answer(page, false);
 
@@ -62,7 +59,7 @@ test("a round ends in the summary and the garden stays after a reload", async ({
   page,
 }) => {
   await page.clock.install();
-  await newProfile(page);
+  await start(page);
 
   for (let task = 1; task <= 20; task++) {
     await expect(page.locator("#roundText")).toHaveText(
@@ -82,8 +79,6 @@ test("a round ends in the summary and the garden stays after a reload", async ({
   await expect(page.locator("#gCount")).toContainText("4 Tiere");
 
   await page.reload();
-  await expect(page.locator("#profiles")).toBeHidden();
-  await expect(page.locator("#whoName")).toHaveText("Lena");
   await expect(page.locator("#sPoints")).toHaveText(points!);
   await expect(page.locator("#gCount")).toContainText("4 Tiere");
 });
@@ -123,7 +118,7 @@ test("the third bloom brings a gift", async ({ page }) => {
 test("a new garden starts with seeds only and shows no legend", async ({
   page,
 }) => {
-  await newProfile(page);
+  await start(page);
 
   await expect(page.locator("#grid .cell")).toHaveCount(100);
   await expect(page.locator("#grid .cell.u")).toHaveCount(100);
@@ -281,7 +276,7 @@ test("the summary tells what can come tomorrow", async ({ page }) => {
 test("the music switch remembers its choice", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await newProfile(page);
+  await start(page);
   await answer(page);
   const music = page.locator("#musicBtn");
   await expect(music).toHaveText("Musik: an");
@@ -367,7 +362,7 @@ test("thirsty blooms get a short watering round", async ({ page }) => {
 test("the fullscreen button opens and leaves the fullscreen", async ({
   page,
 }) => {
-  await newProfile(page);
+  await start(page);
   const btn = page.getByRole("button", { name: "Vollbild" });
   await btn.click();
   await expect

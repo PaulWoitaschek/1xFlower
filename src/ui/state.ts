@@ -1,11 +1,6 @@
 import { newRound, type Play } from "../rules/answer";
 import type { Garden } from "../rules/garden";
-import {
-  activeGarden,
-  loadStore,
-  saveStore,
-  type Profile,
-} from "../rules/storage";
+import { activeGarden, loadStore, saveStore } from "../rules/storage";
 
 // The browser can block the storage. Then each access throws, and the rules catch that.
 const disk = {
@@ -22,10 +17,6 @@ export function setGarden(next: Garden) {
 
 export function save() {
   saveStore(disk, store);
-}
-
-export function activeProfile(): Profile | null {
-  return store.profiles.find((p) => p.id === store.active) || null;
 }
 
 export interface Moment {

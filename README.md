@@ -12,7 +12,9 @@ The orchard practices English words. Each word is a fruit tree. The first word l
 
 The star in the header opens the stars of the child. Each day with 10, 30 and 50 tasks brings a star, in all three games together, and the sheet shows the stars of the last two weeks, the days in a row and what blooms. Under "Für Eltern" the parents see the last seven days, the tasks of each day, what blooms over time, the rows of the multiplication and the division, and the tasks that go wrong most often. The game keeps each day in a diary from the first answer after this change, for about a year.
 
-Under "Profile bearbeiten", "Spielstand sichern" saves all profiles in a file, and "Spielstand laden" reads such a file on another device. A loaded profile replaces its own older copy on that device, and the other profiles stay. A new device offers the loading at once, beside the form for the first profile. The settings of the sound stay on each device.
+Each device keeps one garden. A device with the profiles of an older version keeps the profile with the most points. "Spielstand sichern" under the garden saves the garden in a file, and "Spielstand laden" reads such a file on another device and replaces its garden. The settings of the sound stay on each device.
+
+The child can earn media time in the pond. Under "Für Eltern" the parents choose a PIN, and the media time starts. A word counts when its lily grows to a level that it never had before, and each word counts once a day. So a word with the tip, a copied word, a word that the child already knows and a word that wilted on purpose bring nothing. The goal of a day, 6 words at first, brings 10 minutes, and a week from Monday brings at most 45 minutes. The minutes stay until the parents redeem them under "Für Eltern". The PIN protects the redeeming, the goal, the settings and the words of the pond and the loading of a backup. When the clock of the device stood on a later day, no word counts until that day, and the parents see a note.
 
 Play it at https://1xflower.woitaschek.de/.
 

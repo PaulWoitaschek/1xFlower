@@ -6,6 +6,7 @@ import {
   exportStore,
   importStore,
   loadStore,
+  onlyOne,
   saveStore,
   type Store,
 } from "./storage";
@@ -33,10 +34,11 @@ const blocked = {
 };
 
 describe("loadStore", () => {
-  it("starts without profiles", () => {
+  it("starts with one empty garden", () => {
     const store = loadStore(disk());
-    expect(store.profiles).toEqual([]);
-    expect(store.active).toBeNull();
+    expect(store.profiles).toHaveLength(1);
+    expect(store.active).toBe(store.profiles[0].id);
+    expect(store.data[store.active!]).toEqual(freshGarden());
     expect(store.sound).toBe(true);
     expect(store.music).toBe(true);
   });
@@ -53,8 +55,8 @@ describe("loadStore", () => {
   it("reads back what saveStore wrote", () => {
     const storage = disk();
     const store = loadStore(storage);
-    store.profiles.push({ id: "a", name: "Lena", flower: 3 });
-    store.data.a = gardenWith({ "7x8": 2 });
+    store.profiles = [{ id: "a", name: "Lena", flower: 3 }];
+    store.data = { a: gardenWith({ "7x8": 2 }) };
     store.active = "a";
     store.sound = false;
     saveStore(storage, store);
@@ -62,12 +64,42 @@ describe("loadStore", () => {
   });
 
   it("starts new when the saved data is broken", () => {
-    expect(loadStore(disk({ [V2]: "{broken" })).profiles).toEqual([]);
-    expect(loadStore(disk({ [V2]: '{"v":2}' })).profiles).toEqual([]);
+    const fresh = (store: Store) => store.data[store.active!].points === 0;
+    expect(fresh(loadStore(disk({ [V2]: "{broken" })))).toBe(true);
+    expect(fresh(loadStore(disk({ [V2]: '{"v":2}' })))).toBe(true);
   });
 
   it("starts new when the browser blocks the storage", () => {
-    expect(loadStore(blocked).profiles).toEqual([]);
+    expect(loadStore(blocked).profiles).toHaveLength(1);
+  });
+
+  it("keeps only the profile with the most points", () => {
+    const saved = loadStore(disk());
+    saved.profiles = [
+      { id: "a", name: "Lena", flower: 3 },
+      { id: "b", name: "Tom", flower: 4 },
+      { id: "c", name: "Mia", flower: 5 },
+    ];
+    saved.data = {
+      a: { ...freshGarden(), points: 120 },
+      b: { ...freshGarden(), points: 900 },
+      c: { ...freshGarden(), points: 40 },
+    };
+    saved.active = "a";
+    const store = loadStore(disk({ [V2]: JSON.stringify(saved) }));
+    expect(store.profiles).toEqual([{ id: "b", name: "Tom", flower: 4 }]);
+    expect(Object.keys(store.data)).toEqual(["b"]);
+    expect(store.active).toBe("b");
+  });
+
+  it("skips a profile without a garden", () => {
+    const store = loadStore(disk());
+    store.profiles = [
+      { id: "a", name: "Lena", flower: 3 },
+      { id: "b", name: "Tom", flower: 4 },
+    ];
+    store.data = { b: { ...freshGarden(), points: 5 } };
+    expect(onlyOne(store).active).toBe("b");
   });
 
   it("moves the garden of the version without profiles into a profile", () => {
@@ -96,9 +128,9 @@ describe("loadStore", () => {
     });
   });
 
-  it("does not make a profile from an old garden without progress", () => {
+  it("does not take an old garden without progress", () => {
     const store = loadStore(disk({ [V1]: '{"facts":{},"points":0}' }));
-    expect(store.profiles).toEqual([]);
+    expect(store.profiles[0].name).toBe("");
   });
 
   it("prefers the profiles to the old garden", () => {
@@ -162,63 +194,88 @@ describe("activeGarden", () => {
 });
 
 describe("exportStore and importStore", () => {
-  function storeWith(...names: string[]): Store {
+  function storeWith(name: string, points: number): Store {
     const store = loadStore(disk());
-    names.forEach((name, i) => {
-      const id = name.toLowerCase();
-      store.profiles.push({ id, name, flower: i + 1 });
-      store.data[id] = gardenWith({ "7x8": i + 1 });
-    });
+    const id = name.toLowerCase();
+    store.profiles = [{ id, name, flower: 3 }];
+    store.data = { [id]: { ...gardenWith({ "7x8": 2 }), points } };
+    store.active = id;
     return store;
   }
 
-  it("carries the profiles to another device", () => {
-    const from = storeWith("Lena", "Tom");
+  it("carries the garden to another device", () => {
+    const from = storeWith("Lena", 300);
     const to = loadStore(disk());
-    expect(importStore(to, exportStore(from))).toEqual(["lena", "tom"]);
+    expect(importStore(to, exportStore(from))).toBe(true);
     expect(to.profiles).toEqual(from.profiles);
-    expect(to.data.lena.facts["7x8"].lvl).toBe(1);
-    expect(to.data.tom.facts["7x8"].lvl).toBe(2);
+    expect(to.active).toBe("lena");
+    expect(to.data).toEqual({ lena: from.data.lena });
   });
 
   it("does not carry the settings of the device", () => {
-    const from = { ...storeWith("Lena"), sound: false, active: "lena" };
+    const from = { ...storeWith("Lena", 300), sound: false };
     const to = loadStore(disk());
     importStore(to, exportStore(from));
     expect(to.sound).toBe(true);
-    expect(to.active).toBeNull();
   });
 
-  it("replaces a profile with the same id and keeps the others", () => {
-    const from = storeWith("Lena");
-    from.data.lena = gardenWith({ "7x8": 5 });
-    from.profiles[0].name = "Lena B.";
-    const to = storeWith("Lena", "Tom");
+  it("replaces the garden of the device", () => {
+    const to = storeWith("Tom", 900);
+    importStore(to, exportStore(storeWith("Lena", 10)));
+    expect(to.profiles.map((p) => p.name)).toEqual(["Lena"]);
+    expect(Object.keys(to.data)).toEqual(["lena"]);
+  });
+
+  it("takes the profile with the most points of an older backup", () => {
+    const from = storeWith("Lena", 100);
+    from.profiles.push(
+      { id: "tom", name: "Tom", flower: 4 },
+      { id: "mia", name: "Mia", flower: 5 },
+    );
+    from.data.tom = { ...freshGarden(), points: 700 };
+    from.data.mia = { ...freshGarden(), points: 50 };
+    const to = loadStore(disk());
     importStore(to, exportStore(from));
-    expect(to.profiles.map((p) => p.name)).toEqual(["Lena B.", "Tom"]);
-    expect(to.data.lena.facts["7x8"].lvl).toBe(5);
-    expect(to.data.tom.facts["7x8"].lvl).toBe(2);
+    expect(to.profiles.map((p) => p.name)).toEqual(["Tom"]);
+    expect(to.active).toBe("tom");
+  });
+
+  it("gives the PIN of the parents to a device without one", () => {
+    const from = { ...storeWith("Lena", 1), pin: "0815" };
+    const to = loadStore(disk());
+    importStore(to, exportStore(from));
+    expect(to.pin).toBe("0815");
+    const other = { ...storeWith("Tom", 1), pin: "4711" };
+    importStore(other, exportStore(from));
+    expect(other.pin).toBe("4711");
+    const broken = JSON.parse(exportStore(storeWith("Lena", 1)));
+    broken.pin = "12";
+    const third = loadStore(disk());
+    importStore(third, JSON.stringify(broken));
+    expect(third.pin).toBeUndefined();
   });
 
   it("refuses a text that is no backup", () => {
-    const to = storeWith("Tom");
+    const to = storeWith("Tom", 5);
     const before = structuredClone(to);
+    const empty = JSON.parse(exportStore(to));
+    empty.data = {};
     for (const text of [
       "{broken",
       "null",
       '{"profiles":[],"data":{}}',
       JSON.stringify(to),
-      exportStore(loadStore(disk())),
+      JSON.stringify(empty),
     ])
-      expect(importStore(to, text)).toBeNull();
+      expect(importStore(to, text)).toBe(false);
     expect(to).toEqual(before);
   });
 
   it("skips a profile without a garden", () => {
-    const from = storeWith("Lena", "Tom");
-    delete from.data.tom;
+    const from = storeWith("Lena", 1);
+    from.profiles.push({ id: "tom", name: "Tom", flower: 4 });
     const to = loadStore(disk());
-    expect(importStore(to, exportStore(from))).toEqual(["lena"]);
+    expect(importStore(to, exportStore(from))).toBe(true);
     expect(to.profiles.map((p) => p.id)).toEqual(["lena"]);
   });
 });

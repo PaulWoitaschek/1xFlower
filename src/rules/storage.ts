@@ -1,4 +1,5 @@
 import { dayOf, freshGarden, uid, type Garden } from "./garden";
+import { validPin } from "./media";
 import { stampBlooms } from "./thirst";
 
 export interface Profile {
@@ -19,6 +20,8 @@ export interface Store {
   active: string | null;
   profiles: Profile[];
   data: Record<string, Garden>;
+  /** the PIN of the parents, it starts the media time, see validPin */
+  pin?: string;
 }
 
 const KEY = "einmaleins-garten-v2";
@@ -35,13 +38,31 @@ export function upgrade(garden: Garden, today = dayOf(Date.now())): Garden {
   return garden;
 }
 
+// A device keeps one garden. Of the profiles of older versions the one with
+// the most points stays, and a new device gets a profile at once.
+export function onlyOne(store: Store): Store {
+  const best = store.profiles
+    .filter((p) => store.data[p.id])
+    .sort((a, b) => store.data[b.id].points - store.data[a.id].points)[0];
+  if (best) {
+    store.profiles = [best];
+    store.data = { [best.id]: store.data[best.id] };
+  } else {
+    const id = uid();
+    store.profiles = [{ id, name: "", flower: 1 }];
+    store.data = { [id]: freshGarden() };
+  }
+  store.active = store.profiles[0].id;
+  return store;
+}
+
 export function loadStore(storage: Pick<Storage, "getItem">): Store {
   try {
     const saved = JSON.parse(storage.getItem(KEY) || "null");
     if (saved && Array.isArray(saved.profiles) && saved.data) {
       // Stores saved before the music existed: music only if the sounds are on.
       saved.music ??= saved.sound !== false;
-      return saved;
+      return onlyOne(saved);
     }
   } catch {}
   const store: Store = {
@@ -71,7 +92,7 @@ export function loadStore(storage: Pick<Storage, "getItem">): Store {
       if (old.haptic === false) store.haptic = false;
     }
   } catch {}
-  return store;
+  return onlyOne(store);
 }
 
 export function saveStore(storage: Pick<Storage, "setItem">, store: Store) {
@@ -87,12 +108,14 @@ export function activeGarden(store: Store, today = dayOf(Date.now())): Garden {
   );
 }
 
-/** the file that carries the profiles to another device */
+/** the file that carries the garden to another device */
 export interface Backup {
   app: "einmaleins-garten";
   v: 2;
   profiles: Profile[];
   data: Record<string, Garden>;
+  /** the PIN of the parents protects the loaded profiles on the other device too */
+  pin?: string;
 }
 
 export function exportStore(store: Store): string {
@@ -102,6 +125,7 @@ export function exportStore(store: Store): string {
     profiles: store.profiles,
     data: store.data,
   };
+  if (store.pin) backup.pin = store.pin;
   return JSON.stringify(backup);
 }
 
@@ -117,16 +141,17 @@ function isProfile(p: unknown): p is Profile {
 }
 
 /**
- * Reads a backup into the store. A profile of the backup replaces the profile with the same id,
- * so a garden can move back and forth between devices, and the other profiles stay.
- * Returns the ids of the profiles that came, or null when the text is no backup.
+ * Reads a backup into the store. Its garden replaces the garden of the device; of a
+ * backup with several profiles, from an older version, the one with the most points comes.
+ * A device without a PIN gets the PIN of the backup.
+ * Returns false when the text is no backup.
  */
-export function importStore(store: Store, text: string): string[] | null {
+export function importStore(store: Store, text: string): boolean {
   let backup: Backup;
   try {
     backup = JSON.parse(text);
   } catch {
-    return null;
+    return false;
   }
   if (
     !backup ||
@@ -135,20 +160,21 @@ export function importStore(store: Store, text: string): string[] | null {
     !backup.data ||
     typeof backup.data !== "object"
   )
-    return null;
+    return false;
   const profiles = backup.profiles.filter(
     (p) =>
       isProfile(p) &&
       !!backup.data[p.id] &&
       typeof backup.data[p.id].facts === "object",
   );
-  if (!profiles.length) return null;
-  for (const p of profiles) {
-    const profile = { id: p.id, name: p.name.slice(0, 20), flower: p.flower };
-    const at = store.profiles.findIndex((q) => q.id === p.id);
-    if (at < 0) store.profiles.push(profile);
-    else store.profiles[at] = profile;
-    store.data[p.id] = upgrade(backup.data[p.id]);
-  }
-  return profiles.map((p) => p.id);
+  if (!profiles.length) return false;
+  const points = (p: Profile) => +backup.data[p.id].points || 0;
+  const best = profiles.sort((a, b) => points(b) - points(a))[0];
+  store.profiles = [
+    { id: best.id, name: best.name.slice(0, 20), flower: best.flower },
+  ];
+  store.data = { [best.id]: upgrade(backup.data[best.id]) };
+  store.active = best.id;
+  if (!store.pin && validPin(backup.pin)) store.pin = backup.pin;
+  return true;
 }

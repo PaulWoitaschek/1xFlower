@@ -59,8 +59,6 @@ test("the farm asks divisions, and a right answer grows the grass", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.locator("#pNewName").fill("Lena");
-  await page.getByRole("button", { name: "Profil anlegen" }).click();
   await page.locator("#modeFarm").click();
 
   await expect(page.locator("#modeFarm")).toHaveAttribute(

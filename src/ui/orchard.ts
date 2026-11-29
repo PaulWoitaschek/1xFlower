@@ -248,8 +248,7 @@ export function orchardFlow(): TypedFlow<Verdict> {
 // The child chooses an option.
 export function pickOption(i: number) {
   if (!word || task === "write" || sess.phase !== "ask") return;
-  if (!$("summary").hidden || !$("profiles").hidden || !$("feed").hidden)
-    return;
+  if (!$("summary").hidden || !$("pin").hidden || !$("feed").hidden) return;
   const text = options[i];
   if (text === undefined) return;
   const w = word;

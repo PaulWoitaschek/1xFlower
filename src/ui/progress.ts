@@ -17,6 +17,20 @@ import {
   type Day,
 } from "../rules/diary";
 import { divKey } from "../rules/farm";
+import {
+  balance,
+  clockBack,
+  DAY_MINUTES,
+  GOAL_MAX,
+  GOAL_MIN,
+  mediaOf,
+  redeem,
+  setGoal,
+  unblock,
+  WEEK_MINUTES,
+  weekMinutes,
+} from "../rules/media";
+import { choosePin, mediaOn, withPin } from "./media";
 import { orchardOf, orchardWords } from "../rules/orchard";
 import { pairText } from "./orchard";
 import { pondOf, pondWords } from "../rules/pond";
@@ -24,7 +38,7 @@ import type { Mode } from "../rules/storage";
 import { dayOf, factors, keyOf } from "../rules/garden";
 import { $, mk } from "./dom";
 import { sfx } from "./sound";
-import { activeProfile, garden } from "./state";
+import { garden, save } from "./state";
 
 // "Meine Sterne": the child sees the stars of each day and what blooms. The
 // parents open a part with the activity and the learning over time.
@@ -100,11 +114,11 @@ export function closeStars() {
 export const starsOpen = () => !$("stars").hidden;
 
 function renderStars() {
-  const p = activeProfile();
-  $("starTitle").textContent = p ? "Sterne von " + p.name : "Meine Sterne";
   const body = $("starBody");
   body.innerHTML = "";
-  body.append(heroPart(), weekPart(), canPart(), parentPart());
+  body.append(heroPart());
+  if (mediaOn()) body.append(mediaPart());
+  body.append(weekPart(), canPart(), parentPart());
 }
 
 // The stars of all days, the days in a row and the way to the next star.
@@ -133,6 +147,70 @@ function heroPart() {
   );
   for (const line of lines) hero.append(mk("p", "snext", line));
   return hero;
+}
+
+function meter(name: string, value: string, part: number, cls: string) {
+  const el = mk("div", "smeter");
+  const label = mk("div", "smlab");
+  label.append(mk("span", null, name), mk("b", null, value));
+  const bar = mk("div", "sbar");
+  const fill = mk("i", cls);
+  fill.style.width = Math.min(100, part * 100) + "%";
+  bar.append(fill);
+  el.append(label, bar);
+  return el;
+}
+
+// The media time of the child: the minutes to redeem, today and the week.
+function mediaPart() {
+  const t = today();
+  const media = mediaOf(garden);
+  const day = media.days[t];
+  const words = day?.words.length || 0;
+  const week = weekMinutes(media, t);
+  const part = mk("section", "spart smedia");
+  part.append(mk("h3", null, "🎬 Medienzeit"));
+  const big = mk("div", "smbig");
+  big.append(mk("b", null, String(balance(media))), mk("span", null, "Min."));
+  part.append(big, mk("p", "ssub smcenter", "gespart, bis du sie einlöst"));
+  if (clockBack(media, t)) {
+    part.append(
+      mk(
+        "p",
+        "swarn",
+        "Die Uhr des Geräts stimmt nicht. Bis deine Eltern das prüfen, gibt es keine neue Medienzeit.",
+      ),
+    );
+    return part;
+  }
+  part.append(
+    meter(
+      "Heute im Teich",
+      day?.done
+        ? "geschafft" + (day.min ? ": +" + day.min + " Min." : "")
+        : words + " von " + media.goal + " Wörtern",
+      day?.done ? 1 : words / media.goal,
+      "c-pond",
+    ),
+    meter(
+      "Diese Woche",
+      week + " von " + WEEK_MINUTES + " Min.",
+      week / WEEK_MINUTES,
+      "c-gold",
+    ),
+    mk(
+      "p",
+      "shint",
+      "Ein Wort zählt, wenn seine Seerose größer wird als je zuvor, und jedes Wort zählt einmal am Tag. " +
+        media.goal +
+        " Wörter an einem Tag bringen " +
+        DAY_MINUTES +
+        " Minuten, eine Woche bringt höchstens " +
+        WEEK_MINUTES +
+        ".",
+    ),
+  );
+  return part;
 }
 
 // The last 14 days, each with its stars.
@@ -205,6 +283,7 @@ function parentPart() {
   const inner = mk("div", "spinner");
   part.append(inner);
 
+  inner.append(mediaParent());
   const t = today();
   const first = firstDay(garden);
   if (first === null) {
@@ -240,6 +319,128 @@ function parentPart() {
       mk("p", "shint", "Der Verlauf beginnt am " + shortDate(first) + "."),
     );
   inner.append(rowsPart(), trickyPart());
+  return part;
+}
+
+// The parents start the media time, redeem the minutes and choose the goal.
+// Each change needs the PIN.
+function mediaParent() {
+  const part = mk("section", "spart");
+  part.append(mk("h3", null, "Medienzeit"));
+  if (!mediaOn()) {
+    const start = mk("button", "btn", "Medienzeit einrichten");
+    start.onclick = () => choosePin(renderStars);
+    part.append(
+      mk(
+        "p",
+        "shint",
+        "Im Teich kann sich dein Kind Medienzeit erarbeiten: Ein Tagesziel bringt " +
+          DAY_MINUTES +
+          " Minuten, eine Woche höchstens " +
+          WEEK_MINUTES +
+          ". Es zählen nur Wörter, deren Seerose größer wird als je zuvor. Die Minuten bleiben, bis ihr sie einlöst. Mit einer PIN geht es los. Sie schützt dann auch die Einstellungen und die Lernwörter des Teichs und das Laden eines Spielstands.",
+      ),
+      start,
+    );
+    return part;
+  }
+  const t = today();
+  const media = mediaOf(garden);
+  const change = (fn: () => void) => () =>
+    withPin(() => {
+      fn();
+      save();
+      renderStars();
+    });
+
+  const tiles = mk("div", "stiles smtiles");
+  const tile = (label: string, value: string, note: string) => {
+    const el = mk("div", "stile");
+    el.append(mk("small", null, label), mk("b", null, value));
+    if (note) el.append(mk("span", null, note));
+    tiles.append(el);
+  };
+  tile("Guthaben", balance(media) + " Min.", "");
+  tile(
+    "Diese Woche",
+    weekMinutes(media, t) + " Min.",
+    "von " + WEEK_MINUTES + " Min.",
+  );
+  tile(
+    "Heute",
+    (media.days[t]?.words.length || 0) + " Wörter",
+    "Ziel: " + media.goal,
+  );
+  part.append(tiles);
+
+  if (clockBack(media, t)) {
+    const fix = mk("button", "btn", "Uhr ist richtig, Sperre aufheben");
+    fix.onclick = change(() => unblock(media, t));
+    part.append(
+      mk(
+        "p",
+        "swarn",
+        "Die Uhr des Geräts stand schon auf dem " +
+          shortDate(media.latest) +
+          ". Bis dahin gibt es keine neue Medienzeit. Vielleicht hat jemand die Uhr verstellt.",
+      ),
+      fix,
+    );
+  }
+
+  const spend = mk("div", "row smrow");
+  spend.append(mk("span", "smlabel", "Einlösen:"));
+  for (const min of [5, 10, 15]) {
+    const button = mk("button", "btn", min + " Min.");
+    button.disabled = balance(media) < min;
+    button.onclick = change(() => redeem(media, min, t));
+    spend.append(button);
+  }
+  const all = mk("button", "btn", "Alles");
+  all.disabled = balance(media) <= 0;
+  all.onclick = change(() => redeem(media, balance(media), t));
+  spend.append(all);
+  part.append(spend);
+
+  const goal = mk("div", "row smrow");
+  const less = mk("button", "btn", "−");
+  less.setAttribute("aria-label", "Weniger Wörter");
+  less.disabled = media.goal <= GOAL_MIN;
+  less.onclick = change(() => setGoal(media, media.goal - 1));
+  const more = mk("button", "btn", "+");
+  more.setAttribute("aria-label", "Mehr Wörter");
+  more.disabled = media.goal >= GOAL_MAX;
+  more.onclick = change(() => setGoal(media, media.goal + 1));
+  goal.append(
+    mk("span", "smlabel", "Tagesziel:"),
+    less,
+    mk("b", "smgoal", plural(media.goal, "Wort", "Wörter")),
+    more,
+  );
+  part.append(goal);
+
+  if (media.spent.length)
+    part.append(
+      mk(
+        "p",
+        "shint",
+        "Eingelöst: " +
+          media.spent
+            .slice(0, 5)
+            .map((s) => longDate(s.day) + " " + s.min + " Min.")
+            .join(" · "),
+      ),
+    );
+  const pin = mk("button", "btn", "PIN ändern");
+  pin.onclick = () => withPin(() => choosePin(renderStars));
+  part.append(
+    mk(
+      "p",
+      "shint",
+      "Das Tagesziel gilt für dieses Gerät. Es zählen nur Wörter im Teich, deren Seerose größer wird als je zuvor, jedes einmal am Tag. Mit der Tipp-Hilfe oder abgeschrieben zählt ein Wort nicht.",
+    ),
+    pin,
+  );
   return part;
 }
 

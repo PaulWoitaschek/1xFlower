@@ -335,6 +335,11 @@ h1 span {
   font-weight: 600;
   font-size: 0.95rem;
 }
+.feedback .sub.media {
+  display: block;
+  color: var(--c-pond);
+  font-weight: 800;
+}
 .feedback .sub svg {
   width: auto;
   vertical-align: middle;
@@ -1334,6 +1339,27 @@ button:focus-visible {
   border-color: var(--berry);
   color: #fff;
 }
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* the PIN of the parents */
+.pinsheet .pincode {
+  flex: none;
+  align-self: center;
+  width: 9ch;
+  text-align: center;
+  font-size: 1.8rem;
+  letter-spacing: 0.4em;
+  padding: 8px 0 8px 0.4em;
+}
+.lockbtn {
+  align-self: flex-start;
+}
+.settings.locked {
+  opacity: 0.5;
+}
 
 .overlay {
   position: fixed;
@@ -1422,102 +1448,6 @@ button:focus-visible {
   gap: 12px;
   flex-wrap: wrap;
 }
-.who {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 14px 3px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 1.05rem;
-  color: var(--ink);
-  cursor: pointer;
-  max-width: 220px;
-}
-.who span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ava {
-  display: inline-flex;
-  flex: none;
-  width: 24px;
-  height: 36px;
-}
-.ava .fl {
-  width: 100%;
-  height: 100%;
-}
-
-.psheet {
-  max-width: 460px;
-  text-align: left;
-}
-.psheet h2 {
-  text-align: center;
-}
-.plist {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 46vh;
-  overflow-y: auto;
-  padding: 2px;
-}
-.prow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
-  border-radius: 18px;
-  border: 1px solid var(--line);
-  background: var(--key);
-}
-.prow.act {
-  border-color: var(--leaf);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--leaf) 35%, transparent);
-}
-.prow .ava {
-  width: 30px;
-  height: 46px;
-}
-.pbtn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.ptxt {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.pname {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 1.3rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pmeta {
-  font-size: 0.82rem;
-  color: var(--muted);
-  font-weight: 700;
-}
 .pinput {
   flex: 1;
   min-width: 0;
@@ -1533,16 +1463,6 @@ button:focus-visible {
 .pinput:focus-visible {
   outline: 3px solid var(--sun);
   outline-offset: 1px;
-}
-.pq {
-  font-weight: 800;
-  font-size: 0.85rem;
-  color: var(--berry);
-}
-.pnew {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 .plabel {
   font-size: 0.78rem;
@@ -1580,19 +1500,6 @@ button:focus-visible {
   color: var(--berry);
   font-weight: 700;
   font-size: 0.9rem;
-}
-.pfoot {
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.pmsg {
-  margin: 8px 0 0;
-  text-align: center;
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-.pmsg.bad {
-  color: var(--berry);
 }
 canvas#fx {
   position: fixed;
@@ -1920,6 +1827,9 @@ body[data-mode="orchard"]:not([data-task="write"]) :is(#word, #keys) {
 }
 .fnote:empty {
   display: none;
+}
+.fnote.bad {
+  color: var(--berry);
 }
 .fhint {
   margin: 0;
@@ -2607,8 +2517,7 @@ body[data-mode="pond"] .hero .fl {
   .stats {
     flex-wrap: nowrap;
   }
-  .brand,
-  .who {
+  .brand {
     min-width: 0;
   }
   .stats {
@@ -2971,6 +2880,62 @@ body[data-mode="pond"] .hero .fl {
 .sbar i.c-orchard,
 .slegend i.c-orchard {
   background: var(--c-orchard);
+}
+/* the media time */
+.smedia {
+  border: 2px solid color-mix(in srgb, var(--c-pond) 45%, var(--line));
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.smbig {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--display);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.smbig b {
+  font-size: 2.8rem;
+  font-weight: 600;
+  color: var(--c-pond);
+}
+.smbig span {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.ssheet .smcenter {
+  text-align: center;
+}
+.sbar i.c-gold {
+  background: var(--gold);
+}
+.ssheet .swarn {
+  color: var(--berry);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.spart > .btn {
+  align-self: flex-start;
+}
+.smtiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.smrow {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.smlabel {
+  font-weight: 800;
+  min-width: 6.5em;
+}
+.smgoal {
+  font-family: var(--display);
+  font-weight: 600;
+  min-width: 5.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .sparents {
   border-top: 1px solid var(--line);

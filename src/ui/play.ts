@@ -40,6 +40,7 @@ import {
 } from "../rules/pond";
 import type { Verdict } from "../rules/spell";
 import { note, starsOf } from "../rules/diary";
+import { earn, mediaOf, type Earned } from "../rules/media";
 import { claimGifts, nextGift } from "../rules/gifts";
 import { nothingGrows, pickNext } from "../rules/pick";
 import { upgrade, type Mode } from "../rules/storage";
@@ -96,6 +97,7 @@ import {
 } from "./pond";
 import type { Flavor, TypedFlow } from "./common";
 import { haptic } from "./haptics";
+import { closePin, initPin, mediaLine, mediaOn, pinOpen } from "./media";
 import { greetBloom } from "./life";
 import { confetti, heartsFromFlower, rainOnFlower, sparkle } from "./particles";
 import {
@@ -105,18 +107,13 @@ import {
   passerBy,
   rainbow,
 } from "./party";
-import {
-  closeProfiles,
-  initProfiles,
-  openProfiles,
-  updateWho,
-} from "./profiles";
+import { initBackup } from "./backup";
 import { initFullscreen } from "./fullscreen";
 import { closeStars, initStars, renderStarCount, starsOpen } from "./progress";
 import { initMusic, syncMusic } from "./music";
 import { sfx } from "./sound";
 import { initSpeech, say } from "./speech";
-import { activeProfile, garden, save, sess, setGarden, store } from "./state";
+import { garden, save, sess, setGarden, store } from "./state";
 
 const PRAISE = ["Super!", "Klasse!", "Genau!", "Stark!", "Richtig!", "Spitze!"];
 
@@ -609,19 +606,37 @@ const POND_FLAVOR: Flavor = {
 // The steps of a word of the pond.
 function pondFlow(): TypedFlow<Verdict> {
   const word = wordOf(pondOf(garden), sess.cur);
+  let earned: Earned | null = null;
   return {
-    first: (typed) => tryWord(garden, sess, word, typed, today()),
+    first: (typed) => {
+      const result = tryWord(garden, sess, word, typed, today());
+      if (result.right && mediaOn()) {
+        const fact = pondOf(garden).facts[word.text];
+        earned = earn(mediaOf(garden), fact, word.text, result.before, today());
+      }
+      return result;
+    },
     retry: (typed) => retryWord(garden, sess, word, typed),
     copied: (typed) => typed === word.text,
     tip: (verdict) => tipHtml(word, verdict),
     runTip: (verdict) => runTip(word, verdict),
     solution: (verdict) => solutionHtml(word, verdict),
-    onRight: () => {},
+    onRight: () => {
+      if (!earned?.reached) return;
+      setTimeout(() => {
+        sfx("fanfare");
+        haptic("bloom");
+        confetti();
+      }, 600);
+    },
     onSolution: () => {
       if (store.sound) say([word.text]);
     },
-    extra: () => "",
-    wait: 0,
+    extra: () => mediaLine(earned),
+    // the goal of the day stays a moment longer
+    get wait() {
+      return earned?.reached ? 2600 : 0;
+    },
   };
 }
 
@@ -791,7 +806,7 @@ function pressLetter(k: string) {
   if (
     sess.phase === "ok" ||
     !$("summary").hidden ||
-    !$("profiles").hidden ||
+    !$("pin").hidden ||
     !$("feed").hidden
   )
     return;
@@ -834,7 +849,7 @@ function press(k: string) {
   if (
     sess.phase === "ok" ||
     !$("summary").hidden ||
-    !$("profiles").hidden ||
+    !$("pin").hidden ||
     !$("feed").hidden
   )
     return;
@@ -1151,6 +1166,8 @@ function resetIdle() {
       next.farm = garden.farm;
       next.pond = garden.pond;
       next.orchard = garden.orchard;
+      // the media time is not part of the garden: the minutes stay
+      next.media = garden.media;
       setGarden(next);
       if (store.active) store.data[store.active] = next;
       save();
@@ -1182,7 +1199,6 @@ function activate(id: string) {
   sess.shift = false;
   buildRows();
   resetIdle();
-  updateWho();
   startRound();
 }
 
@@ -1240,12 +1256,12 @@ export function start() {
     if (key) press(key.dataset.k!);
   });
   document.addEventListener("keydown", (e) => {
-    if (!$("feed").hidden) {
-      if (e.key === "Escape") closeFeed();
+    if (pinOpen()) {
+      if (e.key === "Escape") closePin();
       return;
     }
-    if (!$("profiles").hidden) {
-      if (e.key === "Escape") closeProfiles();
+    if (!$("feed").hidden) {
+      if (e.key === "Escape") closeFeed();
       return;
     }
     if (starsOpen()) {
@@ -1325,10 +1341,11 @@ export function start() {
   $("modePond").onclick = () => setMode("pond");
   $("modeOrchard").onclick = () => setMode("orchard");
   initSpeech();
-  initProfiles(activate);
+  initBackup(() => activate(store.active!));
   initMusic();
   initFullscreen();
   initStars();
+  initPin();
 
   buildGarden();
   buildFarm(pickFlower);
@@ -1348,8 +1365,6 @@ export function start() {
   allRows();
   buildRows();
   resetIdle();
-  updateWho();
   claimGifts(garden);
   startRound();
-  if (!activeProfile() || store.profiles.length > 1) openProfiles();
 }

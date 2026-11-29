@@ -68,8 +68,6 @@ const tree = (lvl: number) => ({
 
 test("the orchard has its own mode button, task and map", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#pNewName").fill("Lena");
-  await page.getByRole("button", { name: "Profil anlegen" }).click();
   await page.locator("#modeOrchard").click();
 
   await expect(page.locator("#modeOrchard")).toHaveAttribute(
@@ -253,8 +251,6 @@ test("settings: drop a group, the last one stays, own words, only own words", as
   page,
 }) => {
   await page.goto("/");
-  await page.locator("#pNewName").fill("Lena");
-  await page.getByRole("button", { name: "Profil anlegen" }).click();
   await page.locator("#modeOrchard").click();
 
   const groups = [

@@ -21,6 +21,7 @@ import {
   balance,
   clockBack,
   DAY_MINUTES,
+  DEFAULT_PIN,
   GOAL_MAX,
   GOAL_MIN,
   mediaOf,
@@ -38,7 +39,7 @@ import type { Mode } from "../rules/storage";
 import { dayOf, factors, keyOf } from "../rules/garden";
 import { $, mk } from "./dom";
 import { sfx } from "./sound";
-import { garden, save } from "./state";
+import { garden, save, store } from "./state";
 
 // "Meine Sterne": the child sees the stars of each day and what blooms. The
 // parents open a part with the activity and the learning over time.
@@ -322,28 +323,21 @@ function parentPart() {
   return part;
 }
 
-// The parents start the media time, redeem the minutes and choose the goal.
-// Each change needs the PIN.
+// The parents redeem the minutes and choose the goal. Each change needs the
+// PIN. The media time is on from the start, with DEFAULT_PIN.
 function mediaParent() {
   const part = mk("section", "spart");
   part.append(mk("h3", null, "Medienzeit"));
-  if (!mediaOn()) {
-    const start = mk("button", "btn", "Medienzeit einrichten");
-    start.onclick = () => choosePin(renderStars);
+  if (store.pin === DEFAULT_PIN)
     part.append(
       mk(
         "p",
-        "shint",
-        "Im Teich kann sich dein Kind Medienzeit erarbeiten: Ein Tagesziel bringt " +
-          DAY_MINUTES +
-          " Minuten, eine Woche höchstens " +
-          WEEK_MINUTES +
-          ". Es zählen nur Wörter, deren Seerose größer wird als je zuvor. Die Minuten bleiben, bis ihr sie einlöst. Mit einer PIN geht es los. Sie schützt dann auch die Einstellungen und die Lernwörter des Teichs und das Laden eines Spielstands.",
+        "swarn",
+        "Die PIN ist noch " +
+          DEFAULT_PIN +
+          ". Wählt mit „PIN ändern“ eine eigene, die eure Kinder nicht kennen.",
       ),
-      start,
     );
-    return part;
-  }
   const t = today();
   const media = mediaOf(garden);
   const change = (fn: () => void) => () =>

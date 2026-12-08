@@ -124,16 +124,20 @@ test("the words of the pond earn media time, and the parents redeem it", async (
   await expect(page.locator(".smedia")).toContainText("3 Wörter an einem Tag");
 });
 
-test("the parents start the media time with a PIN", async ({ page }) => {
+test("the media time is on from the start, with the PIN 0000", async ({
+  page,
+}) => {
   await pondWith(page);
-  await expect(page.locator("#pondLock")).toBeHidden();
+  await expect(page.locator("#pondLock")).toBeVisible();
   await writeAsked(page, 1);
-  await expect(page.locator("#fb")).not.toContainText("🎬");
+  await expect(page.locator("#fb")).toContainText("🎬 1 von 2 Wörtern");
 
   await page.locator("#starBtn").click();
-  await expect(page.locator(".smedia")).toHaveCount(0);
+  await expect(page.locator(".smedia")).toContainText("1 von 2 Wörtern");
   await page.getByText("Für Eltern").click();
-  await page.getByRole("button", { name: "Medienzeit einrichten" }).click();
+  await expect(page.locator(".spinner")).toContainText("Die PIN ist noch 0000");
+  await page.getByRole("button", { name: "PIN ändern" }).click();
+  await enterPin(page, "0000");
   await expect(page.locator("#pinTitle")).toHaveText("Neue PIN");
   await enterPin(page, "12");
   await expect(page.locator("#pinErr")).toHaveText("Die PIN hat vier Ziffern.");
@@ -146,8 +150,9 @@ test("the parents start the media time with a PIN", async ({ page }) => {
   await enterPin(page, "4711");
   await enterPin(page, "4711");
   await expect(page.locator("#pin")).toBeHidden();
-  await expect(page.locator(".smedia")).toContainText("0 von 2 Wörtern");
-  await expect(page.getByRole("button", { name: "PIN ändern" })).toBeVisible();
+  await expect(page.locator(".spinner")).not.toContainText(
+    "Die PIN ist noch 0000",
+  );
 });
 
 test("loading a backup needs the PIN", async ({ page }) => {

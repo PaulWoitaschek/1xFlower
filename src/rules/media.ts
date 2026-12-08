@@ -153,3 +153,6 @@ export function unblock(media: Media, today: number) {
 /** the parents protect the media time and the settings with four digits */
 export const validPin = (pin: unknown): pin is string =>
   typeof pin === "string" && /^\d{4}$/.test(pin);
+
+/** the media time is on from the start: until the parents choose their own PIN, it is this one */
+export const DEFAULT_PIN = "0000";

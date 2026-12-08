@@ -16,8 +16,6 @@ export interface Fact {
   watered?: number;
   /** index into the days a bloom stays fresh */
   gap?: number;
-  /** the highest level of a lily in the pond, see earn */
-  best?: number;
 }
 
 export type CritterKind = "bfly" | "bee" | "bug";

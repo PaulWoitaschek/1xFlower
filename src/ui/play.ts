@@ -40,7 +40,6 @@ import {
 } from "../rules/pond";
 import type { Verdict } from "../rules/spell";
 import { note, starsOf } from "../rules/diary";
-import { earn, mediaOf, type Earned } from "../rules/media";
 import { claimGifts, nextGift } from "../rules/gifts";
 import { nothingGrows, pickNext } from "../rules/pick";
 import { upgrade, type Mode } from "../rules/storage";
@@ -97,7 +96,14 @@ import {
 } from "./pond";
 import type { Flavor, TypedFlow } from "./common";
 import { haptic } from "./haptics";
-import { closePin, initPin, mediaLine, mediaOn, pinOpen } from "./media";
+import {
+  closePin,
+  initClock,
+  initPin,
+  pinOpen,
+  renderStrip,
+  wordShown,
+} from "./media";
 import { greetBloom } from "./life";
 import { confetti, heartsFromFlower, rainOnFlower, sparkle } from "./particles";
 import {
@@ -296,6 +302,7 @@ function newTask() {
   setFb("", hint());
   endRainbow();
   render();
+  if (pondMode()) wordShown();
   if (pondMode() && store.sound) speakTask();
   if (orchardMode()) speakOrchardTask();
 }
@@ -606,37 +613,19 @@ const POND_FLAVOR: Flavor = {
 // The steps of a word of the pond.
 function pondFlow(): TypedFlow<Verdict> {
   const word = wordOf(pondOf(garden), sess.cur);
-  let earned: Earned | null = null;
   return {
-    first: (typed) => {
-      const result = tryWord(garden, sess, word, typed, today());
-      if (result.right && mediaOn()) {
-        const fact = pondOf(garden).facts[word.text];
-        earned = earn(mediaOf(garden), fact, word.text, result.before, today());
-      }
-      return result;
-    },
+    first: (typed) => tryWord(garden, sess, word, typed, today()),
     retry: (typed) => retryWord(garden, sess, word, typed),
     copied: (typed) => typed === word.text,
     tip: (verdict) => tipHtml(word, verdict),
     runTip: (verdict) => runTip(word, verdict),
     solution: (verdict) => solutionHtml(word, verdict),
-    onRight: () => {
-      if (!earned?.reached) return;
-      setTimeout(() => {
-        sfx("fanfare");
-        haptic("bloom");
-        confetti();
-      }, 600);
-    },
+    onRight: () => {},
     onSolution: () => {
       if (store.sound) say([word.text]);
     },
-    extra: () => mediaLine(earned),
-    // the goal of the day stays a moment longer
-    get wait() {
-      return earned?.reached ? 2600 : 0;
-    },
+    extra: () => "",
+    wait: 0,
   };
 }
 
@@ -985,6 +974,7 @@ function render() {
   renderOrchard();
   renderTask();
   renderStarCount();
+  renderStrip();
   sess.grew = false;
 }
 
@@ -1346,6 +1336,16 @@ export function start() {
   initFullscreen();
   initStars();
   initPin();
+  // the time of practice in the pond, while a word shows and nothing covers it
+  initClock(
+    () =>
+      pondMode() &&
+      !document.hidden &&
+      $("summary").hidden &&
+      $("feed").hidden &&
+      !starsOpen() &&
+      !pinOpen(),
+  );
 
   buildGarden();
   buildFarm(pickFlower);

@@ -5,8 +5,14 @@ const WORDS: Record<string, string> = {
   "Die Katze jagt ___.": "Mäuse",
 };
 
-// A pond that asks only Hund and Mäuse, with the media time and a goal of two words.
-async function pondWith(page: Page, pin?: string) {
+/** a Monday morning */
+const MONDAY = new Date(2026, 11, 7, 9);
+
+// A pond that asks only Hund and Mäuse, with the media time. The clock of the
+// page starts on a Monday morning and runs only when the test lets it run.
+async function pondWith(page: Page, pin?: string, media?: object) {
+  await page.clock.install({ time: MONDAY.getTime() - 1000 });
+  await page.clock.pauseAt(MONDAY);
   const store = {
     v: 2,
     mode: "pond",
@@ -31,8 +37,8 @@ async function pondWith(page: Page, pin?: string) {
           own: ["Hund", "Mäuse"],
           onlyOwn: true,
         },
-        media: {
-          goal: 2,
+        media: media || {
+          daily: 15,
           days: {},
           earned: 0,
           used: 0,
@@ -74,54 +80,87 @@ async function enterPin(page: Page, pin: string) {
   await page.locator("#pinInput").press("Enter");
 }
 
-test("the words of the pond earn media time, and the parents redeem it", async ({
+test("the time in the pond earns media time, and the parents redeem it", async ({
   page,
 }) => {
   await pondWith(page, "1234");
+  const strip = page.locator("#mstrip");
+  await expect(strip).toContainText("🎬 0 Min.");
+  await expect(strip).toContainText("Heute 5 Min.: +9 Min.");
 
   // the settings of the pond need the PIN
   await expect(page.locator("#pondSettings")).toHaveAttribute("inert", "");
   await expect(page.locator("#pondLock")).toBeVisible();
 
+  // a few seconds of practice bring the first minute at once
   await writeAsked(page, 1);
-  await expect(page.locator("#fb")).toContainText(
-    "🎬 1 von 2 Wörtern für heute",
-  );
-  let n = 2;
-  while (!(await page.locator("#fb").textContent())?.includes("Tagesziel")) {
-    expect(n).toBeLessThan(8);
-    await writeAsked(page, n++);
-  }
-  await expect(page.locator("#fb")).toContainText(
-    "🎬 Tagesziel geschafft: +10 Minuten Medienzeit!",
-  );
+  await page.clock.runFor(10_000);
+  await writeAsked(page, 2);
+  await page.clock.runFor(6_000);
+  await expect(strip.locator(".mbal b")).toHaveText("1");
+  await expect(strip).toContainText("Woche: 1 Min.");
+  await expect(strip.locator(".mdays i.on")).toHaveText("Mo");
+  await expect(strip).toContainText("5 Min. mehr heute");
 
+  // without a tap the clock stops: a long pause brings nothing
+  await page.clock.runFor(10 * 60_000);
+  await expect(strip.locator(".mbal b")).toHaveText("1");
+
+  // the stars cover the pond: the clock stands
   await page.locator("#starBtn").click();
-  await expect(page.locator(".smedia .smbig b")).toHaveText("10");
-  await expect(page.locator(".smedia")).toContainText("geschafft: +10 Min.");
-  await expect(page.locator(".smedia")).toContainText("10 von 45 Min.");
+  await expect(page.locator(".smedia .smbig b")).toHaveText("1");
+  await expect(page.locator(".smedia .smlab").first()).toHaveText(
+    "Diese Woche1 Min.",
+  );
+  await expect(page.locator(".smedia .mdays i.on")).toHaveText("Mo");
 
   await page.getByText("Für Eltern").click();
-  await page.getByRole("button", { name: "10 Min." }).click();
+  await expect(page.locator(".spinner .smday.now")).toContainText("Mo");
+  await page.getByRole("button", { name: "Alles", exact: true }).click();
   await enterPin(page, "9999");
   await expect(page.locator("#pinErr")).toHaveText("Diese PIN stimmt nicht.");
   await enterPin(page, "1234");
   await expect(page.locator("#pin")).toBeHidden();
   await expect(page.locator(".smedia .smbig b")).toHaveText("0");
-  await expect(page.locator(".spinner")).toContainText("Eingelöst: Heute 10");
+  await expect(page.locator(".spinner")).toContainText("Eingelöst: Heute 1");
 
   // after the PIN the parents change more without asking again
-  await page.getByRole("button", { name: "Mehr Wörter" }).click();
+  await page.getByRole("button", { name: "Mehr Übungszeit" }).click();
   await expect(page.locator("#pin")).toBeHidden();
-  await expect(page.locator(".smgoal")).toHaveText("3 Wörter");
+  await expect(page.locator(".smgoal")).toHaveText("20 Min.");
   await page.locator("#starClose").click();
   await expect(page.locator("#pondSettings")).not.toHaveAttribute("inert");
 
   await page.reload();
   await expect(page.locator("#pondSettings")).toHaveAttribute("inert", "");
+  await expect(strip.locator(".mbal b")).toHaveText("0");
   await page.locator("#starBtn").click();
-  await expect(page.locator(".smedia .smbig b")).toHaveText("0");
-  await expect(page.locator(".smedia")).toContainText("3 Wörter an einem Tag");
+  await page.getByText("Für Eltern").click();
+  await expect(page.locator(".smgoal")).toHaveText("20 Min.");
+});
+
+test("minutes of the goal in words stay, and the new time counts beyond them", async ({
+  page,
+}) => {
+  // the week brought 10 minutes with the goal in words before
+  const day = Date.UTC(2026, 11, 7) / 86_400_000;
+  await pondWith(page, "1234", {
+    goal: 6,
+    days: { [day]: { words: ["Hund"], done: true, min: 10 } },
+    earned: 10,
+    used: 0,
+    spent: [],
+    latest: day,
+  });
+  const strip = page.locator("#mstrip");
+  await expect(strip).toContainText("🎬 10 Min.");
+  await expect(strip).toContainText("Woche: 10 Min.");
+  await writeAsked(page, 1);
+  await page.clock.runFor(10_000);
+  await expect(strip.locator(".mbal b")).toHaveText("10");
+  await page.locator("#starBtn").click();
+  await page.getByText("Für Eltern").click();
+  await expect(page.locator(".smgoal")).toHaveText("15 Min.");
 });
 
 test("the media time is on from the start, with the PIN 0000", async ({
@@ -129,11 +168,12 @@ test("the media time is on from the start, with the PIN 0000", async ({
 }) => {
   await pondWith(page);
   await expect(page.locator("#pondLock")).toBeVisible();
-  await writeAsked(page, 1);
-  await expect(page.locator("#fb")).toContainText("🎬 1 von 2 Wörtern");
+  await expect(page.locator("#mstrip")).toBeVisible();
+  await page.locator("#modeGarden").click();
+  await expect(page.locator("#mstrip")).toBeHidden();
 
   await page.locator("#starBtn").click();
-  await expect(page.locator(".smedia")).toContainText("1 von 2 Wörtern");
+  await expect(page.locator(".smedia")).toContainText("Heute im Teich");
   await page.getByText("Für Eltern").click();
   await expect(page.locator(".spinner")).toContainText("Die PIN ist noch 0000");
   await page.getByRole("button", { name: "PIN ändern" }).click();

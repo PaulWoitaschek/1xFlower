@@ -1,8 +1,24 @@
-import { validPin, type Earned } from "../rules/media";
-import { $ } from "./dom";
+import { dayOf } from "../rules/garden";
+import {
+  balance,
+  clockBack,
+  freshClock,
+  mediaOf,
+  monday,
+  nextWord,
+  outlook,
+  practice,
+  practiced,
+  tick,
+  touch,
+  validPin,
+  weekMinutes,
+  type Media,
+} from "../rules/media";
+import { $, mk, reduce } from "./dom";
 import { haptic } from "./haptics";
 import { sfx } from "./sound";
-import { save, store } from "./state";
+import { garden, save, store } from "./state";
 
 // The PIN of the parents. It starts the media time and protects what could
 // bring media time without learning: the settings and the words of the pond
@@ -122,19 +138,6 @@ export function applyLocks() {
   $("pondLock").hidden = !locked;
 }
 
-/** the line under a right word of the pond, about the goal of the day */
-export function mediaLine(earned: Earned | null): string {
-  if (!earned?.counted) return "";
-  const text = earned.reached
-    ? earned.minutes
-      ? "🎬 Tagesziel geschafft: +" + earned.minutes + " Minuten Medienzeit!"
-      : "🎬 Tagesziel geschafft! Die Medienzeit dieser Woche ist schon voll."
-    : earned.words < earned.goal
-      ? "🎬 " + earned.words + " von " + earned.goal + " Wörtern für heute"
-      : "";
-  return text ? '<span class="sub media">' + text + "</span>" : "";
-}
-
 export function initPin() {
   $("pinForm").onsubmit = (e) => {
     e.preventDefault();
@@ -146,4 +149,116 @@ export function initPin() {
   };
   $("pondLock").onclick = () => withPin(() => {});
   applyLocks();
+}
+
+const today = () => dayOf(Date.now());
+
+// The clock of practice in the pond. `running` says whether the pond shows a
+// word that nothing covers. Each tap or key, each new word and each change of
+// the page ticks the clock, and a timer ticks it every few seconds.
+const clock = freshClock(Date.now());
+let running = () => false;
+/** the time between two ticks of the timer */
+const TICK_MS = 5000;
+
+function tock(persist = false) {
+  const now = Date.now();
+  const ms = tick(clock, now, running());
+  if (!ms) return;
+  const gain = practice(mediaOf(garden), ms, today());
+  if (persist || gain) save();
+  if (gain) gained(gain);
+  else renderStrip();
+}
+
+/** the pond shows a new word */
+export function wordShown() {
+  tock();
+  nextWord(clock, Date.now());
+}
+
+export function initClock(isRunning: () => boolean) {
+  running = () => mediaOn() && isRunning();
+  const active = () => {
+    tock();
+    touch(clock, Date.now());
+  };
+  // capture: the tick comes before a tap can open a sheet
+  document.addEventListener("pointerdown", active, true);
+  document.addEventListener("keydown", active, true);
+  document.addEventListener("visibilitychange", () => tock(true));
+  addEventListener("pagehide", () => tock(true));
+  setInterval(() => tock(true), TICK_MS);
+}
+
+/** what 5 more minutes in the pond bring, in a line for the child */
+export function outlookText(media: Media, t: number): string {
+  if (clockBack(media, t)) return "Die Uhr des Geräts stimmt nicht.";
+  const more = outlook(media, t);
+  if (!practiced(media, t)) return "Heute 5 Min.: +" + more.today + " Min.";
+  return (
+    "5 Min. mehr heute: +" +
+    more.today +
+    " Min. · Morgen 5 Min.: +" +
+    more.tomorrow +
+    " Min."
+  );
+}
+
+const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+/** 7 fields from Monday to Sunday: a day with practice in the pond fills its field */
+export function weekFields(media: Media, t: number): HTMLElement {
+  const box = mk("span", "mdays");
+  const mon = monday(t);
+  box.setAttribute("aria-label", "Tage mit Übung in dieser Woche");
+  DAYS.forEach((name, i) => {
+    const day = mon + i;
+    const field = mk(
+      "i",
+      (practiced(media, day) ? "on" : "") + (day === t ? " now" : ""),
+      name,
+    );
+    field.title = practiced(media, day) ? name + ": geübt" : name;
+    box.append(field);
+  });
+  return box;
+}
+
+let stripKey = "";
+
+// The media time in the pond: the balance, the minutes and the days of this
+// week, and what 5 more minutes bring.
+export function renderStrip() {
+  const strip = $("mstrip");
+  const on = mediaOn() && store.mode === "pond";
+  strip.hidden = !on;
+  if (!on) return;
+  const media = mediaOf(garden);
+  const t = today();
+  const hint = outlookText(media, t);
+  const key = [balance(media), weekMinutes(media, t), t, hint].join("|");
+  if (key === stripKey && strip.childElementCount) return;
+  stripKey = key;
+  const total = mk("span", "mbal");
+  total.append("🎬 ", mk("b", null, String(balance(media))), " Min.");
+  total.title = "Gespart, bis du sie einlöst";
+  strip.replaceChildren(
+    total,
+    weekFields(media, t),
+    mk("span", "mweek", "Woche: " + weekMinutes(media, t) + " Min."),
+    mk("span", "mhint", hint),
+  );
+}
+
+// New minutes of media time: the strip shows them for a moment.
+function gained(min: number) {
+  renderStrip();
+  const strip = $("mstrip");
+  if (strip.hidden) return;
+  const pop = mk("span", "mgain", "+" + min + " Min.");
+  pop.setAttribute("role", "status");
+  strip.append(pop);
+  setTimeout(() => pop.remove(), reduce ? 2500 : 1800);
+  sfx("streak");
 }

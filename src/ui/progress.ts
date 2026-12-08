@@ -20,18 +20,19 @@ import { divKey } from "../rules/farm";
 import {
   balance,
   clockBack,
-  DAY_MINUTES,
+  DAILY_MAX,
+  DAILY_MIN,
+  DAILY_STEP,
   DEFAULT_PIN,
-  GOAL_MAX,
-  GOAL_MIN,
+  KEEP_DAYS,
   mediaOf,
+  monday,
   redeem,
-  setGoal,
+  setDaily,
   unblock,
-  WEEK_MINUTES,
   weekMinutes,
 } from "../rules/media";
-import { choosePin, mediaOn, withPin } from "./media";
+import { choosePin, mediaOn, outlookText, weekFields, withPin } from "./media";
 import { orchardOf, orchardWords } from "../rules/orchard";
 import { pairText } from "./orchard";
 import { pondOf, pondWords } from "../rules/pond";
@@ -150,25 +151,11 @@ function heroPart() {
   return hero;
 }
 
-function meter(name: string, value: string, part: number, cls: string) {
-  const el = mk("div", "smeter");
-  const label = mk("div", "smlab");
-  label.append(mk("span", null, name), mk("b", null, value));
-  const bar = mk("div", "sbar");
-  const fill = mk("i", cls);
-  fill.style.width = Math.min(100, part * 100) + "%";
-  bar.append(fill);
-  el.append(label, bar);
-  return el;
-}
-
-// The media time of the child: the minutes to redeem, today and the week.
+// The media time of the child: the minutes to redeem, the days of this week
+// and what 5 more minutes in the pond bring.
 function mediaPart() {
   const t = today();
   const media = mediaOf(garden);
-  const day = media.days[t];
-  const words = day?.words.length || 0;
-  const week = weekMinutes(media, t);
   const part = mk("section", "spart smedia");
   part.append(mk("h3", null, "🎬 Medienzeit"));
   const big = mk("div", "smbig");
@@ -184,31 +171,25 @@ function mediaPart() {
     );
     return part;
   }
+  const week = mk("div", "smlab");
+  week.append(
+    mk("span", null, "Diese Woche"),
+    mk("b", null, weekMinutes(media, t) + " Min."),
+  );
+  const now = mk("div", "smlab");
+  now.append(
+    mk("span", null, "Heute im Teich"),
+    mk("b", null, minutes(media.days[t]?.ms || 0)),
+  );
   part.append(
-    meter(
-      "Heute im Teich",
-      day?.done
-        ? "geschafft" + (day.min ? ": +" + day.min + " Min." : "")
-        : words + " von " + media.goal + " Wörtern",
-      day?.done ? 1 : words / media.goal,
-      "c-pond",
-    ),
-    meter(
-      "Diese Woche",
-      week + " von " + WEEK_MINUTES + " Min.",
-      week / WEEK_MINUTES,
-      "c-gold",
-    ),
+    week,
+    weekFields(media, t),
+    now,
+    mk("p", "smtip", outlookText(media, t)),
     mk(
       "p",
       "shint",
-      "Ein Wort zählt, wenn seine Seerose größer wird als je zuvor, und jedes Wort zählt einmal am Tag. " +
-        media.goal +
-        " Wörter an einem Tag bringen " +
-        DAY_MINUTES +
-        " Minuten, eine Woche bringt höchstens " +
-        WEEK_MINUTES +
-        ".",
+      "Jede Minute im Teich bringt Medienzeit. Die ersten Minuten eines Tages bringen am meisten. Darum bringt ein neuer Tag mehr als noch länger heute.",
     ),
   );
   return part;
@@ -323,7 +304,7 @@ function parentPart() {
   return part;
 }
 
-// The parents redeem the minutes and choose the goal. Each change needs the
+// The parents redeem the minutes and choose the daily practice. Each change needs the
 // PIN. The media time is on from the start, with DEFAULT_PIN.
 function mediaParent() {
   const part = mk("section", "spart");
@@ -355,15 +336,11 @@ function mediaParent() {
     tiles.append(el);
   };
   tile("Guthaben", balance(media) + " Min.", "");
-  tile(
-    "Diese Woche",
-    weekMinutes(media, t) + " Min.",
-    "von " + WEEK_MINUTES + " Min.",
-  );
+  tile("Diese Woche", weekMinutes(media, t) + " Min.", "Medienzeit");
   tile(
     "Heute",
-    (media.days[t]?.words.length || 0) + " Wörter",
-    "Ziel: " + media.goal,
+    minutes(media.days[t]?.ms || 0),
+    "im Teich, Ziel: " + media.daily + " Min.",
   );
   part.append(tiles);
 
@@ -396,22 +373,53 @@ function mediaParent() {
   spend.append(all);
   part.append(spend);
 
-  const goal = mk("div", "row smrow");
+  const daily = mk("div", "row smrow");
   const less = mk("button", "btn", "−");
-  less.setAttribute("aria-label", "Weniger Wörter");
-  less.disabled = media.goal <= GOAL_MIN;
-  less.onclick = change(() => setGoal(media, media.goal - 1));
+  less.setAttribute("aria-label", "Weniger Übungszeit");
+  less.disabled = media.daily <= DAILY_MIN;
+  less.onclick = change(() => setDaily(media, media.daily - DAILY_STEP));
   const more = mk("button", "btn", "+");
-  more.setAttribute("aria-label", "Mehr Wörter");
-  more.disabled = media.goal >= GOAL_MAX;
-  more.onclick = change(() => setGoal(media, media.goal + 1));
-  goal.append(
-    mk("span", "smlabel", "Tagesziel:"),
+  more.setAttribute("aria-label", "Mehr Übungszeit");
+  more.disabled = media.daily >= DAILY_MAX;
+  more.onclick = change(() => setDaily(media, media.daily + DAILY_STEP));
+  daily.append(
+    mk("span", "smlabel", "Übung am Tag:"),
     less,
-    mk("b", "smgoal", plural(media.goal, "Wort", "Wörter")),
+    mk("b", "smgoal", media.daily + " Min."),
     more,
   );
-  part.append(goal);
+  part.append(daily);
+
+  // the minutes in the pond on each day of this week
+  const days = mk("div", "smdays");
+  const mon = monday(t);
+  for (let day = mon; day < mon + 7; day++) {
+    const cell = mk("div", "smday" + (day === t ? " now" : ""));
+    cell.append(
+      mk("small", null, weekday(day)),
+      mk("b", null, day > t ? "–" : minutes(media.days[day]?.ms || 0)),
+    );
+    days.append(cell);
+  }
+  part.append(mk("p", "smlabel", "Im Teich diese Woche:"), days);
+
+  // the media time of the last weeks that the log still has
+  const weeks = [];
+  for (
+    let start = mon - 7;
+    start > t - KEEP_DAYS && weeks.length < 4;
+    start -= 7
+  ) {
+    if (!Object.keys(media.days).some((d) => +d >= start && +d < start + 7))
+      continue;
+    weeks.push(
+      "ab " + shortDate(start) + " " + weekMinutes(media, start + 6) + " Min.",
+    );
+  }
+  if (weeks.length)
+    part.append(
+      mk("p", "shint", "Medienzeit der letzten Wochen: " + weeks.join(" · ")),
+    );
 
   if (media.spent.length)
     part.append(
@@ -431,7 +439,9 @@ function mediaParent() {
     mk(
       "p",
       "shint",
-      "Das Tagesziel gilt für dieses Gerät. Es zählen nur Wörter im Teich, deren Seerose größer wird als je zuvor, jedes einmal am Tag. Mit der Tipp-Hilfe oder abgeschrieben zählt ein Wort nicht.",
+      "Es zählt die Zeit im Teich, auf diesem Gerät. An 5 Tagen je " +
+        media.daily +
+        " Min. bringen etwa 45 Minuten in der Woche. Mehr Übung bringt immer ein bisschen mehr, aber nie 60 Minuten, und ein neuer Tag bringt mehr als ein langer. Nach 20 Sekunden ohne Eingabe hält die Uhr an, und ein Wort zählt höchstens 2 Minuten.",
     ),
     pin,
   );

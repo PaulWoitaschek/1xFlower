@@ -10,6 +10,17 @@ Wenn ein Bereich etwas anders macht, steht das in seiner Datei.
   Hatte ein Gerät aus einer älteren Version mehrere Profile,
   bleibt das Profil mit den meisten Punkten.
 
+## Als App und ohne Internet
+
+- Man kann das Spiel im Browser zum Startbildschirm hinzufügen.
+  Dann startet es wie eine App mit dem Namen „1xFlower“
+  und einem eigenen Symbol: einer Blume mit einem ×.
+- Nach dem ersten Besuch liegt das ganze Spiel auf dem Gerät,
+  auch alle Aufnahmen der Stimme.
+  Danach startet es auch ohne Internet.
+- Eine neue Version lädt das Spiel im Hintergrund.
+  Sie kommt beim nächsten Start.
+
 ## Speichern
 
 - Das Spiel speichert alles im Browser auf dem Gerät.

@@ -1,4 +1,4 @@
-# Einmaleins-Garten
+# 1xFlower
 
 A game to practice the multiplication tables. Each task is a plant in a garden, and each right answer makes its plant grow.
 
@@ -18,6 +18,8 @@ The child can earn media time with the time of practice in the pond. The media t
 
 Play it at https://1xflower.woitaschek.de/.
 
+The page is an app named 1xFlower. The browser can add it to the home screen, and it starts without internet. At the first visit a service worker keeps all files on the device, the recordings too, about 15 MB. A new version loads in the background and comes with the next start of the game.
+
 ## Development
 
 You need Node.js. CI uses version 26.
@@ -29,6 +31,7 @@ You need Node.js. CI uses version 26.
 - `npm run typecheck` checks the types.
 - `npm run format` formats all files.
 - `node scripts/record.ts` records the fixed texts of the pond and the orchard, see below.
+- `node scripts/icons.ts` draws the icons of the app as PNG from `public/icon.svg`.
 
 ## Structure
 
@@ -38,6 +41,7 @@ You need Node.js. CI uses version 26.
 - `src/art` holds the drawings and the notes of the music.
 - `src/ui` shows the game and reads the input.
 - `e2e` holds the browser tests.
+- `src/sw.js` is the service worker. `scripts/pwa.ts` fills in the list of the files at the build. `public/manifest.webmanifest` names the app and its icons.
 
 ## Recordings
 

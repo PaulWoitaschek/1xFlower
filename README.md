@@ -1,4 +1,4 @@
-# Einmaleins-Garten
+# 1xFlower
 
 A game to practice the multiplication tables. Each task is a plant in a garden, and each right answer makes its plant grow.
 

@@ -1,10 +1,10 @@
-# Einmaleins-Garten: Product Spec
+# 1xFlower: Product Spec
 
 Stand: 7. Dezember 2026
 
 ## Worum es geht
 
-Der Einmaleins-Garten ist ein Lernspiel für Kinder im Grundschulalter.
+1xFlower ist ein Lernspiel für Kinder im Grundschulalter.
 Das Kind übt im Spiel vier Dinge:
 
 - das Einmaleins,

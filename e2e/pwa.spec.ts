@@ -14,7 +14,7 @@ test("the game starts and reads a word without internet", async ({
 
   await context.setOffline(true);
   await page.goto("/?reihen");
-  await expect(page.locator("h1")).toHaveText("Einmaleins-Garten");
+  await expect(page.locator("h1")).toHaveText("1xFlower");
   await expect(page.locator("#qa")).not.toBeEmpty();
 
   // the recordings lie on the device

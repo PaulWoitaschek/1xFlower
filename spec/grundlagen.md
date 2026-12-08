@@ -13,7 +13,8 @@ Wenn ein Bereich etwas anders macht, steht das in seiner Datei.
 ## Als App und ohne Internet
 
 - Man kann das Spiel im Browser zum Startbildschirm hinzufügen.
-  Dann startet es wie eine App, mit eigenem Symbol: einer Blume mit einem ×.
+  Dann startet es wie eine App mit dem Namen „1xFlower“
+  und einem eigenen Symbol: einer Blume mit einem ×.
 - Nach dem ersten Besuch liegt das ganze Spiel auf dem Gerät,
   auch alle Aufnahmen der Stimme.
   Danach startet es auch ohne Internet.

@@ -5,12 +5,12 @@
 Das Kind schreibt Wörter richtig.
 Es lernt dabei die vier Strategien von FRESCH:
 
-| Strategie | Was das Kind tut | Beispiel |
-|---|---|---|
-| Schwingen | das Wort in Silben sprechen | Fahr-rad |
-| Verlängern | das Wort länger machen | Hund → Hun-de |
-| Ableiten | ein verwandtes Wort suchen | Bäume → Baum |
-| Merken | das Wort auswendig lernen | Vater |
+| Strategie  | Was das Kind tut            | Beispiel      |
+| ---------- | --------------------------- | ------------- |
+| Schwingen  | das Wort in Silben sprechen | Fahr-rad      |
+| Verlängern | das Wort länger machen      | Hund → Hun-de |
+| Ableiten   | ein verwandtes Wort suchen  | Bäume → Baum  |
+| Merken     | das Wort auswendig lernen   | Vater         |
 
 ## Aufbau
 
@@ -59,16 +59,16 @@ Wachsen, Welken und Durst stehen in [grundlagen.md](grundlagen.md).
 
 Offene Seerosen locken Tiere an den Teich.
 
-| Offene Seerosen | Tier |
-|---|---|
-| 2 | Frosch |
-| 5 | Ente |
-| 9 | Fisch |
-| 14 | Schildkröte |
-| 20 | Schwan |
-| 28 | Otter |
-| 38 | Biber |
-| 50 | Flamingo |
+| Offene Seerosen | Tier        |
+| --------------- | ----------- |
+| 2               | Frosch      |
+| 5               | Ente        |
+| 9               | Fisch       |
+| 14              | Schildkröte |
+| 20              | Schwan      |
+| 28              | Otter       |
+| 38              | Biber       |
+| 50              | Flamingo    |
 
 ## Was das Kind sieht
 

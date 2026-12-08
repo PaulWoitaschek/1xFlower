@@ -143,9 +143,9 @@ Die ersten Minuten eines Tages zählen am meisten.
 Punkte am Tag = 1 − e^(−Minuten im Teich / 7,5)
 ```
 
-| Minuten im Teich | 5 | 10 | 15 | 25 | 50 |
-|---|---|---|---|---|---|
-| Punkte | 0,49 | 0,74 | 0,86 | 0,96 | 1,00 |
+| Minuten im Teich | 5    | 10   | 15   | 25   | 50   |
+| ---------------- | ---- | ---- | ---- | ---- | ---- |
+| Punkte           | 0,49 | 0,74 | 0,86 | 0,96 | 1,00 |
 
 **Stufe 2: Minuten pro Woche.**
 Die Punkte von Montag bis Sonntag werden zusammengezählt.
@@ -159,25 +159,25 @@ Steigt die Medienzeit der Woche, kommt der Zuwachs sofort ins Guthaben.
 
 ### Beispiele
 
-| Woche im Teich | Übungszeit | Medienzeit |
-|---|---|---|
-| 1 Tag mit 50 Min | 50 Min | 16 Min |
-| 2 Tage mit je 25 Min | 50 Min | 28 Min |
-| 5 Tage mit je 5 Min | 25 Min | 32 Min |
-| 7 Tage mit je 5 Min | 35 Min | 40 Min |
-| 5 Tage mit je 10 Min | 50 Min | 42 Min |
+| Woche im Teich           | Übungszeit | Medienzeit |
+| ------------------------ | ---------- | ---------- |
+| 1 Tag mit 50 Min         | 50 Min     | 16 Min     |
+| 2 Tage mit je 25 Min     | 50 Min     | 28 Min     |
+| 5 Tage mit je 5 Min      | 25 Min     | 32 Min     |
+| 7 Tage mit je 5 Min      | 35 Min     | 40 Min     |
+| 5 Tage mit je 10 Min     | 50 Min     | 42 Min     |
 | **5 Tage mit je 15 Min** | **75 Min** | **45 Min** |
-| 7 Tage mit je 15 Min | 105 Min | 51 Min |
+| 7 Tage mit je 15 Min     | 105 Min    | 51 Min     |
 
 Bei gleicher Übungszeit gewinnt immer die Woche mit mehr Übungstagen.
 
 ### Stellschrauben
 
-| Zahl | Bedeutung |
-|---|---|
-| 7,5 | Wie schnell ein Tag voll ist. Das ist die Hälfte der Übungszeit am Tag, siehe unten. |
-| 3,12 | So gewählt, dass 5 Tage mit der Übungszeit am Tag genau 45 Minuten ergeben. |
-| 60 | Die Grenze, die man nie erreicht. |
+| Zahl | Bedeutung                                                                            |
+| ---- | ------------------------------------------------------------------------------------ |
+| 7,5  | Wie schnell ein Tag voll ist. Das ist die Hälfte der Übungszeit am Tag, siehe unten. |
+| 3,12 | So gewählt, dass 5 Tage mit der Übungszeit am Tag genau 45 Minuten ergeben.          |
+| 60   | Die Grenze, die man nie erreicht.                                                    |
 
 ### Einstellung für Eltern: Übungszeit am Tag
 
@@ -230,11 +230,11 @@ So merkt das Kind: Ein neuer Tag bringt mehr als noch länger heute.
 
 ## 3. Entscheidungen
 
-| Frage | Entscheidung | Warum |
-|---|---|---|
-| Was zählt? | Die Zeit im Teich, nicht die Zahl der Wörter | Ein Wort dauert je nach Kind und Wort sehr verschieden lang. |
-| Schummeln mit Fehlern? | Keine eigene Regel | Wer Fehler macht, bekommt pro Minute nicht mehr. Auch die Übung mit Tipp ist Übung. |
-| Trödeln? | Die Uhr hält nach 20 Sekunden ohne Eingabe an, ein Wort zählt höchstens 2 Minuten | Pausen zählen nicht, langsames, echtes Üben schon. |
-| Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 15 | Eltern denken in Minuten, nicht in einer Zahl wie 7,5. |
-| Guthaben | Bleibt über die Wochen | So lösen die Eltern ein, wann sie wollen, zum Beispiel am Wochenende. |
-| Woche des Umbaus | Neues Modell sofort, schon verdiente Minuten werden angerechnet | Kein Kind verliert Minuten, und nichts zählt doppelt. |
+| Frage                  | Entscheidung                                                                      | Warum                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Was zählt?             | Die Zeit im Teich, nicht die Zahl der Wörter                                      | Ein Wort dauert je nach Kind und Wort sehr verschieden lang.                        |
+| Schummeln mit Fehlern? | Keine eigene Regel                                                                | Wer Fehler macht, bekommt pro Minute nicht mehr. Auch die Übung mit Tipp ist Übung. |
+| Trödeln?               | Die Uhr hält nach 20 Sekunden ohne Eingabe an, ein Wort zählt höchstens 2 Minuten | Pausen zählen nicht, langsames, echtes Üben schon.                                  |
+| Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 15                                 | Eltern denken in Minuten, nicht in einer Zahl wie 7,5.                              |
+| Guthaben               | Bleibt über die Wochen                                                            | So lösen die Eltern ein, wann sie wollen, zum Beispiel am Wochenende.               |
+| Woche des Umbaus       | Neues Modell sofort, schon verdiente Minuten werden angerechnet                   | Kein Kind verliert Minuten, und nichts zählt doppelt.                               |

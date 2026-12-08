@@ -36,16 +36,16 @@ Das Spiel läuft im Browser: https://1xflower.woitaschek.de/
 
 ## Die Bereiche
 
-| Bereich | Was das Kind übt | Datei |
-|---|---|---|
-| Für alle Bereiche | Speichern, Runden, Punkte, Wachsen, Welken, Durst, Stimmen | [grundlagen.md](grundlagen.md) |
-| Garten | Einmaleins | [garten.md](garten.md) |
-| Bauernhof | Teilen | [bauernhof.md](bauernhof.md) |
-| Teich | Rechtschreibung | [teich.md](teich.md) |
-| Obstwiese | Englische Wörter | [obstwiese.md](obstwiese.md) |
-| Sterne und Tagebuch | Übung an jedem Tag | [sterne.md](sterne.md) |
-| Für Eltern | Überblick über das Lernen | [eltern.md](eltern.md) |
-| Medienzeit | Übung im Teich bringt Medienzeit, mit geplantem Umbau | [medienzeit.md](medienzeit.md) |
+| Bereich             | Was das Kind übt                                           | Datei                          |
+| ------------------- | ---------------------------------------------------------- | ------------------------------ |
+| Für alle Bereiche   | Speichern, Runden, Punkte, Wachsen, Welken, Durst, Stimmen | [grundlagen.md](grundlagen.md) |
+| Garten              | Einmaleins                                                 | [garten.md](garten.md)         |
+| Bauernhof           | Teilen                                                     | [bauernhof.md](bauernhof.md)   |
+| Teich               | Rechtschreibung                                            | [teich.md](teich.md)           |
+| Obstwiese           | Englische Wörter                                           | [obstwiese.md](obstwiese.md)   |
+| Sterne und Tagebuch | Übung an jedem Tag                                         | [sterne.md](sterne.md)         |
+| Für Eltern          | Überblick über das Lernen                                  | [eltern.md](eltern.md)         |
+| Medienzeit          | Übung im Teich bringt Medienzeit, mit geplantem Umbau      | [medienzeit.md](medienzeit.md) |
 
 ## Wörter in dieser Spec
 

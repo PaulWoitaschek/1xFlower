@@ -25,11 +25,11 @@ Es versteht sie, findet sie und kann sie schreiben.
 
 ## Die Aufgabe wächst mit dem Baum
 
-| Stufe des Baums | Aufgabe |
-|---|---|
-| 0 und 1 | Das Kind sieht und hört das englische Wort und wählt die deutsche Bedeutung aus 4. |
-| 2 | Das Kind sieht die deutsche Bedeutung und wählt das englische Wort aus 4. |
-| 3 und 4 | Das Kind sieht die deutsche Bedeutung und **tippt** das englische Wort. |
+| Stufe des Baums | Aufgabe                                                                            |
+| --------------- | ---------------------------------------------------------------------------------- |
+| 0 und 1         | Das Kind sieht und hört das englische Wort und wählt die deutsche Bedeutung aus 4. |
+| 2               | Das Kind sieht die deutsche Bedeutung und wählt das englische Wort aus 4.          |
+| 3 und 4         | Das Kind sieht die deutsche Bedeutung und **tippt** das englische Wort.            |
 
 - Das Tippen kann man ausschalten. Dann bleibt es beim Wählen.
 - Ein Bild zeigt das Wort, wenn es eines gibt.
@@ -59,16 +59,16 @@ Es versteht sie, findet sie und kann sie schreiben.
 
 Bäume mit Früchten locken Tiere auf die Wiese.
 
-| Bäume mit Früchten | Tier |
-|---|---|
-| 2 | Igel |
-| 5 | Biene |
-| 9 | Schmetterling |
-| 14 | Eichhörnchen |
-| 20 | Vogel |
-| 28 | Fuchs |
-| 38 | Eule |
-| 50 | Reh |
+| Bäume mit Früchten | Tier          |
+| ------------------ | ------------- |
+| 2                  | Igel          |
+| 5                  | Biene         |
+| 9                  | Schmetterling |
+| 14                 | Eichhörnchen  |
+| 20                 | Vogel         |
+| 28                 | Fuchs         |
+| 38                 | Eule          |
+| 50                 | Reh           |
 
 ## Was das Kind sieht
 

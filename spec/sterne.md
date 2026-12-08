@@ -11,10 +11,10 @@ Die Sterne zeigen ihm, dass jeder Tag zählt.
 - Es zählen die Aufgaben in allen Bereichen zusammen.
 
 | Aufgaben am Tag | Sterne |
-|---|---|
-| 10 | ⭐ |
-| 30 | ⭐⭐ |
-| 50 | ⭐⭐⭐ |
+| --------------- | ------ |
+| 10              | ⭐     |
+| 30              | ⭐⭐   |
+| 50              | ⭐⭐⭐ |
 
 - Es zählt nur die erste Antwort auf eine Aufgabe.
 - Ein neuer Stern lässt den Stern oben auf der Seite springen,

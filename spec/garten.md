@@ -32,15 +32,15 @@ Wachsen, Welken, Punkte und Durst stehen in [grundlagen.md](grundlagen.md).
 - **Geschenke:** Bei einer bestimmten Zahl von Blüten bekommt der Garten etwas Neues.
   Ein Geschenk bleibt, auch wenn später eine Blüte welkt.
 
-| Blüten | Geschenk |
-|---|---|
-| 3 | Gießkanne |
-| 10 | Pilze |
-| 20 | Gartenzaun |
-| 32 | Gartenzwerg |
-| 46 | Igel |
-| 62 | Vogelhäuschen |
-| 80 | Teich |
+| Blüten | Geschenk      |
+| ------ | ------------- |
+| 3      | Gießkanne     |
+| 10     | Pilze         |
+| 20     | Gartenzaun    |
+| 32     | Gartenzwerg   |
+| 46     | Igel          |
+| 62     | Vogelhäuschen |
+| 80     | Teich         |
 
 - **Volle Reihe:** Wenn alle 10 Blumen einer Reihe blühen, gibt es ein Fest.
 

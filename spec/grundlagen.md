@@ -67,15 +67,15 @@ Jede Pflanze hat die Stufen 0 bis 4.
 Das Spiel wählt die Aufgaben nach Gewicht.
 Ein hohes Gewicht heißt: Die Aufgabe kommt oft.
 
-| Pflanze | Wie oft sie kommt |
-|---|---|
-| welk | sehr oft, öfter mit jedem Fehler |
-| durstige Blüte (Teich und Obstwiese) | oft |
-| Stufe 0 | oft |
-| neu, noch nie gefragt | mittel |
-| Stufe 1, 2, 3 | immer seltener |
-| ruht heute | selten |
-| blüht | selten |
+| Pflanze                              | Wie oft sie kommt                |
+| ------------------------------------ | -------------------------------- |
+| welk                                 | sehr oft, öfter mit jedem Fehler |
+| durstige Blüte (Teich und Obstwiese) | oft                              |
+| Stufe 0                              | oft                              |
+| neu, noch nie gefragt                | mittel                           |
+| Stufe 1, 2, 3                        | immer seltener                   |
+| ruht heute                           | selten                           |
+| blüht                                | selten                           |
 
 Dieselbe Aufgabe kommt nie zweimal direkt hintereinander.
 

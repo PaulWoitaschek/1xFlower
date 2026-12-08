@@ -36,8 +36,12 @@ test("ten tasks of a day bring a star", async ({ page }) => {
   );
 
   await page.getByText("Für Eltern").click();
-  await expect(page.locator(".stile").nth(1)).toContainText("10");
-  await expect(page.locator(".stile").nth(2)).toContainText("90 %");
+  await expect(
+    page.locator(".stiles:not(.smtiles) .stile").nth(1),
+  ).toContainText("10");
+  await expect(
+    page.locator(".stiles:not(.smtiles) .stile").nth(2),
+  ).toContainText("90 %");
   await expect(page.locator(".sread").first()).toContainText(
     "Heute: 10 Aufgaben (Garten 10)",
   );

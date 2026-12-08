@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gardenWith } from "./fixtures";
 import { freshGarden, type Fact, type Garden } from "./garden";
+import { DEFAULT_PIN } from "./media";
 import {
   activeGarden,
   exportStore,
@@ -240,9 +241,10 @@ describe("exportStore and importStore", () => {
     expect(to.active).toBe("tom");
   });
 
-  it("gives the PIN of the parents to a device without one", () => {
+  it("gives the PIN of the parents to a device with the default PIN", () => {
     const from = { ...storeWith("Lena", 1), pin: "0815" };
     const to = loadStore(disk());
+    expect(to.pin).toBe(DEFAULT_PIN);
     importStore(to, exportStore(from));
     expect(to.pin).toBe("0815");
     const other = { ...storeWith("Tom", 1), pin: "4711" };
@@ -252,7 +254,18 @@ describe("exportStore and importStore", () => {
     broken.pin = "12";
     const third = loadStore(disk());
     importStore(third, JSON.stringify(broken));
-    expect(third.pin).toBeUndefined();
+    expect(third.pin).toBe(DEFAULT_PIN);
+  });
+
+  it("starts the media time with the default PIN", () => {
+    expect(loadStore(disk()).pin).toBe(DEFAULT_PIN);
+    const saved = storeWith("Lena", 1);
+    delete saved.pin;
+    expect(loadStore(disk({ [V2]: JSON.stringify(saved) })).pin).toBe(
+      DEFAULT_PIN,
+    );
+    const own = JSON.stringify({ ...saved, pin: "0815" });
+    expect(loadStore(disk({ [V2]: own })).pin).toBe("0815");
   });
 
   it("refuses a text that is no backup", () => {

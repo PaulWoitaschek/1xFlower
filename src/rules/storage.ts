@@ -1,5 +1,5 @@
 import { dayOf, freshGarden, uid, type Garden } from "./garden";
-import { validPin } from "./media";
+import { DEFAULT_PIN, validPin } from "./media";
 import { stampBlooms } from "./thirst";
 
 export interface Profile {
@@ -39,8 +39,10 @@ export function upgrade(garden: Garden, today = dayOf(Date.now())): Garden {
 }
 
 // A device keeps one garden. Of the profiles of older versions the one with
-// the most points stays, and a new device gets a profile at once.
+// the most points stays, and a new device gets a profile at once. The media
+// time is on from the start: a device without a PIN gets DEFAULT_PIN.
 export function onlyOne(store: Store): Store {
+  if (!validPin(store.pin)) store.pin = DEFAULT_PIN;
   const best = store.profiles
     .filter((p) => store.data[p.id])
     .sort((a, b) => store.data[b.id].points - store.data[a.id].points)[0];
@@ -175,6 +177,6 @@ export function importStore(store: Store, text: string): boolean {
   ];
   store.data = { [best.id]: upgrade(backup.data[best.id]) };
   store.active = best.id;
-  if (!store.pin && validPin(backup.pin)) store.pin = backup.pin;
+  if (store.pin === DEFAULT_PIN && validPin(backup.pin)) store.pin = backup.pin;
   return true;
 }

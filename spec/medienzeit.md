@@ -29,8 +29,10 @@ Wer an vielen Tagen übt, soll am meisten bekommen.
 
 - das Einlösen von Minuten,
 - die Übungszeit am Tag,
-- die Einstellungen und die Lernwörter des Teichs,
 - das Laden eines Spielstands.
+
+Die Einstellungen und die Lernwörter des Teichs schützt die PIN nicht.
+Das Kind wählt selbst, welche Wörter es übt.
 
 ### Die Wünsche
 
@@ -192,6 +194,7 @@ Unter „Für Eltern“:
 | ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Was zählt?             | Die Zeit im Teich, nicht die Zahl der Wörter                                      | Ein Wort dauert je nach Kind und Wort sehr verschieden lang.                        |
 | Schummeln mit Fehlern? | Keine eigene Regel                                                                | Wer Fehler macht, bekommt pro Minute nicht mehr. Auch die Übung mit Tipp ist Übung. |
+| Wörter des Teichs      | Das Kind wählt sie selbst, ohne PIN                                               | Es zählt die Zeit, nicht die Wörter. Leichte Wörter bringen keine Minute mehr.      |
 | Trödeln?               | Die Uhr hält nach 20 Sekunden ohne Eingabe an, ein Wort zählt höchstens 2 Minuten | Pausen zählen nicht, langsames, echtes Üben schon.                                  |
 | Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 15                                 | Eltern denken in Minuten, nicht in einer Zahl wie 7,5.                              |
 | Guthaben               | Bleibt über die Wochen                                                            | So lösen die Eltern ein, wann sie wollen, zum Beispiel am Wochenende.               |

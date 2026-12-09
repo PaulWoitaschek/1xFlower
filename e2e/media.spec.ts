@@ -88,9 +88,14 @@ test("the time in the pond earns media time, and the parents redeem it", async (
   await expect(strip).toContainText("🎬 0 Min.");
   await expect(strip).toContainText("Heute 5 Min.: +9 Min.");
 
-  // the settings of the pond need the PIN
-  await expect(page.locator("#pondSettings")).toHaveAttribute("inert", "");
-  await expect(page.locator("#pondLock")).toBeVisible();
+  // the child chooses the words of the pond without the PIN
+  await expect(page.locator("#pondSettings")).not.toHaveAttribute("inert");
+  const merken = page.locator("#pstrategymerken");
+  await merken.click();
+  await expect(merken).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#pin")).toBeHidden();
+  await merken.click();
+  await expect(merken).toHaveAttribute("aria-pressed", "true");
 
   // a few seconds of practice bring the first minute at once
   await writeAsked(page, 1);
@@ -128,11 +133,8 @@ test("the time in the pond earns media time, and the parents redeem it", async (
   await page.getByRole("button", { name: "Mehr Übungszeit" }).click();
   await expect(page.locator("#pin")).toBeHidden();
   await expect(page.locator(".smgoal")).toHaveText("20 Min.");
-  await page.locator("#starClose").click();
-  await expect(page.locator("#pondSettings")).not.toHaveAttribute("inert");
 
   await page.reload();
-  await expect(page.locator("#pondSettings")).toHaveAttribute("inert", "");
   await expect(strip.locator(".mbal b")).toHaveText("0");
   await page.locator("#starBtn").click();
   await page.getByText("Für Eltern").click();
@@ -167,7 +169,6 @@ test("the media time is on from the start, with the PIN 0000", async ({
   page,
 }) => {
   await pondWith(page);
-  await expect(page.locator("#pondLock")).toBeVisible();
   await expect(page.locator("#mstrip")).toBeVisible();
   await page.locator("#modeGarden").click();
   await expect(page.locator("#mstrip")).toBeHidden();

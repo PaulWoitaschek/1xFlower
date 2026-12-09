@@ -18,7 +18,7 @@ The child can earn media time with the time of practice in the pond. The media t
 
 Play it at https://1xflower.woitaschek.de/.
 
-The page is an app named 1xFlower. The browser can add it to the home screen, and it starts without internet. At the first visit a service worker keeps all files on the device, the recordings too, about 15 MB. A new version loads in the background and comes with the next start of the game.
+The page is an app named 1xFlower. The browser can add it to the home screen, and it starts without internet. The app starts in fullscreen, and on a tablet, with at least 600px on its short side, it stays in landscape. Safari on the iPad cannot lock the orientation. At the first visit a service worker keeps all files on the device, the recordings too, about 15 MB. A new version loads in the background and comes with the next start of the game.
 
 ## Development
 

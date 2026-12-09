@@ -2679,8 +2679,8 @@ body[data-mode="pond"] .hero .fl {
     font-size: 0.9rem;
   }
 }
-/* landscape tablets: the page fills one screen. The bed takes the height that is left, the gifts and settings sit beside it, and the flower and keys grow into the free height. */
-@media (min-width: 960px) and (min-height: 620px) and (orientation: landscape) {
+/* landscape tablets: the page fills one screen. The bed takes the height that is left, the gifts and settings sit beside it. In the play card the flower and the keys share the free height, so the card never scrolls. */
+@media (min-width: 900px) and (min-height: 480px) and (orientation: landscape) {
   .wrap {
     max-width: 1440px;
     height: calc(
@@ -2692,7 +2692,7 @@ body[data-mode="pond"] .hero .fl {
   .main {
     flex: 1;
     min-height: 0;
-    grid-template-columns: clamp(320px, 32vw, 440px) minmax(0, 1fr);
+    grid-template-columns: clamp(340px, 34vw, 440px) minmax(0, 1fr);
     gap: 14px;
     align-items: stretch;
     container-type: size;
@@ -2703,29 +2703,59 @@ body[data-mode="pond"] .hero .fl {
     padding: 18px;
     gap: 14px;
   }
+  .modes,
+  .roundlabel,
+  .progress,
+  .mstrip,
+  .feedback {
+    flex: none;
+  }
+  /* the task and the keys share the height that is left; the task needs room for the equation, the keys at least 44px */
   .task {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 2 1 0;
     padding: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 10px;
   }
+  .task > * {
+    flex: none;
+  }
+  /* in a narrow card each mode shows its sign above its name */
+  .modes {
+    container-type: inline-size;
+  }
+  @container (max-width: 460px) {
+    .modes button {
+      padding: 5px 2px;
+      line-height: 1.2;
+    }
+    .modes button b {
+      display: block;
+      margin: 0;
+    }
+  }
+  /* the flower takes the height that is left in the task, so it never pushes the equation out */
   .scene {
     flex: 1 1 0;
-    min-height: 96px;
+    min-height: 56px;
     max-height: 300px;
     align-items: stretch;
+    contain: size;
   }
   .hero {
     height: auto;
   }
   .pad {
+    flex: 3 1 0;
+    min-height: calc(4 * 44px + 3 * 10px);
+    max-height: calc(4 * 84px + 3 * 10px);
     max-width: 400px;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
   }
   .pad button {
-    height: clamp(52px, (100dvh - 566px) / 4, 84px);
+    height: auto;
   }
   /* --chrome is the garden card's border, padding, title, count and gaps; --bedy the bed's padding, label row and yard */
   .garden {
@@ -2764,11 +2794,8 @@ body[data-mode="pond"] .hero .fl {
   body:is([data-mode="pond"], [data-mode="orchard"]) .main {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
-  body:is([data-mode="pond"], [data-mode="orchard"]) .task {
-    flex: 1 0 auto;
-  }
   body:is([data-mode="pond"], [data-mode="orchard"]) .scene {
-    min-height: 80px;
+    min-height: 0;
     max-height: 170px;
   }
   .pond {
@@ -2786,8 +2813,74 @@ body[data-mode="pond"] .hero .fl {
   .pond .gside {
     overflow: visible;
   }
+  .keys {
+    flex: 3 1 0;
+    min-height: calc(4 * 40px + 3 * 6px);
+    max-height: calc(4 * 68px + 3 * 6px);
+  }
+  .krow {
+    flex: 1 1 0;
+    min-height: 0;
+  }
   .keys button {
-    height: clamp(46px, (100dvh - 610px) / 4, 68px);
+    height: auto;
+  }
+  /* the choice of the orchard keeps its buttons; the task takes the rest */
+  .opts {
+    flex: none;
+  }
+  /* the keyboard of the pond needs more height than the pad */
+  body:is([data-mode="pond"], [data-mode="orchard"]) .task {
+    flex-grow: 1;
+  }
+  body:is([data-mode="pond"], [data-mode="orchard"]) .keys {
+    flex-grow: 1;
+  }
+}
+/* the lily of the pond and the tree of the orchard go on low screens, so the keys keep their size */
+@media (min-width: 900px) and (min-height: 480px) and (max-height: 760px) and (orientation: landscape) {
+  body[data-mode="pond"] .scene,
+  body[data-mode="orchard"][data-task="write"] .scene {
+    display: none;
+  }
+}
+/* low landscape tablets: closer cards */
+@media (min-width: 900px) and (min-height: 480px) and (max-height: 700px) and (orientation: landscape) {
+  .wrap {
+    padding-block: 10px;
+    gap: 10px;
+  }
+  .main {
+    gap: 10px;
+  }
+  .play {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .task {
+    gap: 6px;
+  }
+  .feedback {
+    min-height: 3em;
+  }
+  .cue {
+    margin: 0;
+    padding: 4px 12px;
+  }
+  .cue.en {
+    padding: 6px 12px;
+  }
+  .keys {
+    min-height: calc(4 * 36px + 3 * 6px);
+  }
+  .word {
+    font-size: min(calc(125cqi / var(--n, 7)), 2.6rem);
+  }
+}
+/* very low screens: the flower of the garden goes too */
+@media (min-width: 900px) and (min-height: 480px) and (max-height: 560px) and (orientation: landscape) {
+  .scene {
+    display: none;
   }
 }
 /* Meine Sterne: the stars of each day for the child, the charts for the parents */

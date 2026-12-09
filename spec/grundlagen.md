@@ -15,6 +15,14 @@ Wenn ein Bereich etwas anders macht, steht das in seiner Datei.
 - Man kann das Spiel im Browser zum Startbildschirm hinzufügen.
   Dann startet es wie eine App mit dem Namen „1xFlower“
   und einem eigenen Symbol: einer Blume mit einem ×.
+- Die App startet im Vollbild, ohne die Leisten des Geräts.
+- Auf einem Tablet bleibt die App im Querformat,
+  auch wenn man das Tablet dreht.
+  Auf einem Handy dreht sie sich mit.
+  Das iPad erlaubt das einer App aus dem Browser nicht.
+- Auf einem Tablet im Querformat passt das Spiel auf einen Bildschirm.
+  Die Aufgabe und die Tasten scrollen nie.
+  Ist der Bildschirm niedrig, werden Blume und Tasten kleiner.
 - Nach dem ersten Besuch liegt das ganze Spiel auf dem Gerät,
   auch alle Aufnahmen der Stimme.
   Danach startet es auch ohne Internet.

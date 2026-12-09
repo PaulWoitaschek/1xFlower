@@ -33,7 +33,7 @@ test("the page names its manifest and icons", async ({ page }) => {
     (path) => fetch(path!).then((r) => r.json()),
     href,
   );
-  expect(manifest.display).toBe("standalone");
+  expect(manifest.display).toBe("fullscreen");
   for (const icon of manifest.icons) {
     const status = await page.evaluate(
       (path) => fetch(path).then((r) => r.status),

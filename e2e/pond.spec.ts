@@ -10,15 +10,6 @@ interface Preload {
   sound?: boolean;
 }
 
-// The settings of the pond are locked from the start: the parents open them
-// with the default PIN.
-async function unlockPond(page: Page) {
-  await page.locator("#pondLock").click();
-  await page.locator("#pinInput").fill("0000");
-  await page.locator("#pinInput").press("Enter");
-  await expect(page.locator("#pondLock")).toBeHidden();
-}
-
 // A profile in the pond that asks only the given own words (default: Hund).
 async function pondWith(page: Page, preload: Preload = {}) {
   const store = {
@@ -224,7 +215,6 @@ test("own words are saved, can be asked alone, and an unknown word has no senten
 }) => {
   await page.goto("/");
   await page.locator("#modePond").click();
-  await unlockPond(page);
 
   await page.locator("#ownWords").fill("Hund\nSpiel-platz");
   await page.locator("#ownSave").click();
@@ -252,7 +242,6 @@ test("the physical keyboard types the word, but not inside the text field", asyn
   page,
 }) => {
   await pondWith(page);
-  await unlockPond(page);
 
   await page.locator("#ownWords").focus();
   await page.keyboard.type("abc");
@@ -269,7 +258,6 @@ test("the physical keyboard types the word, but not inside the text field", asyn
 
 test("the last chosen strategy cannot be switched off", async ({ page }) => {
   await pondWith(page);
-  await unlockPond(page);
 
   for (const name of ["schwingen", "verlaengern", "ableiten"]) {
     await page.locator(`#pstrategy${name}`).click();

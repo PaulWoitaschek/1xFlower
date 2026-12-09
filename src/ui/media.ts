@@ -20,30 +20,26 @@ import { haptic } from "./haptics";
 import { sfx } from "./sound";
 import { garden, save, store } from "./state";
 
-// The PIN of the parents. It starts the media time and protects what could
-// bring media time without learning: the settings and the words of the pond
-// and the loading of a backup. After the PIN the parents have
-// some minutes without asking again.
+// The PIN of the parents. It starts the media time and protects the redeeming,
+// the daily practice and the loading of a backup. The child chooses the words
+// of the pond alone: the time counts, not the words. After the PIN the parents
+// have some minutes without asking again.
 
 /** the time after the PIN without asking again */
 export const UNLOCK_MS = 5 * 60_000;
 
 let until = 0;
-let relock: ReturnType<typeof setTimeout> | undefined;
 let pending: (() => void) | null = null;
 /** "check": the PIN opens; "new" and "repeat": the parents choose a PIN */
 let step: "check" | "new" | "repeat" = "check";
 let chosen = "";
 
 export const mediaOn = () => validPin(store.pin);
-export const unlocked = () => !mediaOn() || Date.now() < until;
+const unlocked = () => !mediaOn() || Date.now() < until;
 export const pinOpen = () => !$("pin").hidden;
 
 function unlock() {
   until = Date.now() + UNLOCK_MS;
-  clearTimeout(relock);
-  relock = setTimeout(applyLocks, UNLOCK_MS + 50);
-  applyLocks();
 }
 
 /** runs `action` at once when nothing is locked, else after the right PIN */
@@ -129,15 +125,6 @@ function submitPin() {
   action?.();
 }
 
-// The settings of the pond: locked, they show a button for the parents.
-export function applyLocks() {
-  const locked = !unlocked();
-  const settings = $("pondSettings");
-  settings.inert = locked;
-  settings.classList.toggle("locked", locked);
-  $("pondLock").hidden = !locked;
-}
-
 export function initPin() {
   $("pinForm").onsubmit = (e) => {
     e.preventDefault();
@@ -147,8 +134,6 @@ export function initPin() {
   $("pin").onclick = (e) => {
     if (e.target === $("pin")) closePin();
   };
-  $("pondLock").onclick = () => withPin(() => {});
-  applyLocks();
 }
 
 const today = () => dayOf(Date.now());

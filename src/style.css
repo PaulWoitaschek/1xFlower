@@ -1441,12 +1441,6 @@ button:focus-visible {
   letter-spacing: 0.4em;
   padding: 8px 0 8px 0.4em;
 }
-.lockbtn {
-  align-self: flex-start;
-}
-.settings.locked {
-  opacity: 0.5;
-}
 
 .overlay {
   position: fixed;

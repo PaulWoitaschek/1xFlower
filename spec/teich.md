@@ -28,8 +28,7 @@ Es lernt dabei die vier Strategien von FRESCH:
 - Das Kind kann eigene Lernwörter eintragen.
 - Ein Bindestrich zeigt die Silben: Fahr-rad.
 - Ein Schalter lässt den Teich nur die eigenen Wörter fragen.
-- Die PIN der Eltern schützt
-  die Einstellungen und die Lernwörter des Teichs.
+- Das Kind stellt die Wörter selbst ein, ohne die PIN der Eltern.
 
 ## Ein Wort
 

@@ -86,7 +86,8 @@ test("the time in the pond earns media time, and the parents redeem it", async (
   await pondWith(page, "1234");
   const strip = page.locator("#mstrip");
   await expect(strip).toContainText("🎬 0 Min.");
-  await expect(strip).toContainText("Heute 5 Min.: +9 Min.");
+  await expect(strip).toContainText("Woche: 0 von 45 Min.");
+  await expect(strip).toContainText("Heute: 0 von 9 Min. · noch 15 Min. üben");
 
   // the child chooses the words of the pond without the PIN
   await expect(page.locator("#pondSettings")).not.toHaveAttribute("inert");
@@ -97,15 +98,20 @@ test("the time in the pond earns media time, and the parents redeem it", async (
   await merken.click();
   await expect(merken).toHaveAttribute("aria-pressed", "true");
 
-  // a few seconds of practice bring the first minute at once
+  // 15 minutes bring 9, so 100 seconds of practice bring the first minute
   await writeAsked(page, 1);
   await page.clock.runFor(10_000);
   await writeAsked(page, 2);
+  for (let i = 0; i < 5; i++) {
+    await page.clock.runFor(18_000);
+    await strip.click();
+  }
   await page.clock.runFor(6_000);
   await expect(strip.locator(".mbal b")).toHaveText("1");
-  await expect(strip).toContainText("Woche: 1 Min.");
+  await expect(strip).toContainText("Woche: 1 von 45 Min.");
   await expect(strip.locator(".mdays i.on")).toHaveText("Mo");
-  await expect(strip).toContainText("5 Min. mehr heute");
+  await expect(strip.locator(".mdays i.full")).toHaveCount(0);
+  await expect(strip).toContainText("Heute: 1 von 9 Min. · noch 14 Min. üben");
 
   // without a tap the clock stops: a long pause brings nothing
   await page.clock.runFor(10 * 60_000);
@@ -115,7 +121,7 @@ test("the time in the pond earns media time, and the parents redeem it", async (
   await page.locator("#starBtn").click();
   await expect(page.locator(".smedia .smbig b")).toHaveText("1");
   await expect(page.locator(".smedia .smlab").first()).toHaveText(
-    "Diese Woche1 Min.",
+    "Diese Woche1 von 45 Min.",
   );
   await expect(page.locator(".smedia .mdays i.on")).toHaveText("Mo");
 
@@ -141,7 +147,7 @@ test("the time in the pond earns media time, and the parents redeem it", async (
   await expect(page.locator(".smgoal")).toHaveText("20 Min.");
 });
 
-test("minutes of the goal in words stay, and the new time counts beyond them", async ({
+test("minutes of a day of the reckoning before stay, and the day is full", async ({
   page,
 }) => {
   // the week brought 10 minutes with the goal in words before
@@ -156,7 +162,11 @@ test("minutes of the goal in words stay, and the new time counts beyond them", a
   });
   const strip = page.locator("#mstrip");
   await expect(strip).toContainText("🎬 10 Min.");
-  await expect(strip).toContainText("Woche: 10 Min.");
+  await expect(strip).toContainText("Woche: 10 von 45 Min.");
+  await expect(strip.locator(".mdays i.full")).toHaveText("Mo");
+  await expect(strip).toContainText(
+    "Dein Tag ist voll! Morgen gibt es wieder bis zu 9 Min.",
+  );
   await writeAsked(page, 1);
   await page.clock.runFor(10_000);
   await expect(strip.locator(".mbal b")).toHaveText("10");

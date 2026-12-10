@@ -79,5 +79,5 @@ Offene Seerosen locken Tiere an den Teich.
 
 Die Zeit im Teich bringt Medienzeit.
 Über dem Wort zeigt ein Streifen das Guthaben, die Tage dieser Woche
-und was 5 Minuten mehr bringen, zum Beispiel „Morgen 5 Min.: +4 Min.“.
+und was heute noch geht, zum Beispiel „Heute: 6 von 9 Min. · noch 5 Min. üben“.
 Alles dazu steht in [medienzeit.md](medienzeit.md).

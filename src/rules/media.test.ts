@@ -6,7 +6,11 @@ import {
   DAILY,
   DAILY_MAX,
   DAILY_MIN,
-  dayPoints,
+  DAY_MAX,
+  dayCap,
+  dayFull,
+  dayValue,
+  fill,
   freshClock,
   freshMedia,
   IDLE_MS,
@@ -15,19 +19,18 @@ import {
   mediaOf,
   monday,
   nextWord,
-  outlook,
   practice,
   redeem,
   setDaily,
   tick,
+  toFull,
   touch,
   unblock,
   validPin,
-  WEEK_LIMIT,
+  WEEK_MAX,
   weekMinutes,
-  weekValue,
+  weekRoom,
   WORD_MS,
-  worth,
   type Media,
 } from "./media";
 
@@ -51,22 +54,25 @@ describe("monday", () => {
 });
 
 describe("the reckoning", () => {
-  it("gives a day at most one point, the first minutes the most", () => {
-    expect(dayPoints(0, 15)).toBe(0);
-    expect(dayPoints(5, 15)).toBeCloseTo(0.49, 2);
-    expect(dayPoints(15, 15)).toBeCloseTo(0.86, 2);
-    expect(dayPoints(50, 15)).toBeCloseTo(1, 2);
+  it("brings DAY_MAX for the daily practice, and less practice its part", () => {
+    expect(DAY_MAX).toBe(9);
+    expect(dayValue(0, 15)).toBe(0);
+    expect(dayValue(5, 15)).toBe(3);
+    expect(dayValue(10, 15)).toBe(6);
+    expect(dayValue(12, 15)).toBe(7);
+    expect(dayValue(15, 15)).toBe(9);
+    expect(dayValue(50, 15)).toBe(9);
   });
 
   it("brings the minutes of the examples of the spec", () => {
     const examples: [number, number, number][] = [
-      [1, 50, 16],
-      [2, 25, 28],
-      [5, 5, 32],
-      [7, 5, 40],
-      [5, 10, 42],
+      [1, 50, 9],
+      [2, 25, 18],
+      [5, 5, 15],
+      [7, 5, 21],
+      [5, 10, 30],
       [5, 15, 45],
-      [7, 15, 51],
+      [7, 15, 45],
     ];
     for (const [days, minutes, media] of examples) {
       const m = freshMedia();
@@ -76,11 +82,10 @@ describe("the reckoning", () => {
     }
   });
 
-  it("never reaches the limit", () => {
-    expect(weekValue(7)).toBeLessThan(WEEK_LIMIT);
+  it("brings at most WEEK_MAX in a week", () => {
     const m = freshMedia();
     week(m, 7, 120);
-    expect(weekMinutes(m, MON + 6)).toBeLessThan(WEEK_LIMIT);
+    expect(weekMinutes(m, MON + 6)).toBe(WEEK_MAX);
   });
 
   it("brings more for the same time on more days", () => {
@@ -104,29 +109,42 @@ describe("the reckoning", () => {
     const m = freshMedia();
     week(m, 7, 15);
     practice(m, 5 * MIN, MON + 7);
-    expect(weekMinutes(m, MON + 7)).toBe(9);
-    expect(balance(m)).toBe(51 + 9);
+    expect(weekMinutes(m, MON + 7)).toBe(3);
+    expect(balance(m)).toBe(45 + 3);
   });
 });
 
 describe("practice", () => {
   it("puts the gain into the balance at once", () => {
     const m = freshMedia();
-    expect(practice(m, 5 * MIN, MON)).toBe(9);
+    expect(practice(m, 5 * MIN, MON)).toBe(3);
     expect(practice(m, 10 * MIN, MON)).toBe(6);
-    expect(m.days[MON]).toEqual({ ms: 15 * MIN, min: 15 });
-    expect(balance(m)).toBe(15);
+    expect(practice(m, 10 * MIN, MON)).toBe(0);
+    expect(m.days[MON]).toEqual({ ms: 25 * MIN, min: 9 });
+    expect(balance(m)).toBe(9);
   });
 
-  it("keeps the minutes that the week brought before, and counts only what goes beyond", () => {
-    // a day of the goal in words of the time before
+  it("keeps the minutes that a day brought before, and counts only what goes beyond", () => {
+    // a day of the reckoning before, which brought more than DAY_MAX
     const m = freshMedia();
-    m.days[MON] = { min: 10 };
-    m.earned = 10;
-    expect(practice(m, 5 * MIN, MON + 1)).toBe(0);
+    m.days[MON] = { ms: 12 * MIN, min: 14 };
+    m.earned = 14;
+    expect(dayFull(m, MON)).toBe(true);
+    expect(practice(m, 5 * MIN, MON)).toBe(0);
+    expect(m.days[MON].min).toBe(14);
     expect(practice(m, 5 * MIN, MON + 1)).toBe(3);
-    expect(weekMinutes(m, MON + 1)).toBe(worth(m, MON + 1));
-    expect(balance(m)).toBe(13);
+    expect(balance(m)).toBe(17);
+  });
+
+  it("fills the week only up to WEEK_MAX", () => {
+    const m = freshMedia();
+    m.days[MON] = { min: 40 };
+    m.earned = 40;
+    expect(dayCap(m, MON + 1)).toBe(5);
+    expect(toFull(m, MON + 1)).toBe(9);
+    expect(practice(m, 15 * MIN, MON + 1)).toBe(5);
+    expect(dayFull(m, MON + 1)).toBe(true);
+    expect(weekRoom(m, MON + 1)).toBe(0);
   });
 
   it("counts nothing while the clock stands before the latest day", () => {
@@ -137,7 +155,7 @@ describe("practice", () => {
     expect(m.days[MON]).toBeUndefined();
     unblock(m, MON);
     expect(clockBack(m, MON)).toBe(false);
-    expect(practice(m, 5 * MIN, MON)).toBe(9);
+    expect(practice(m, 5 * MIN, MON)).toBe(3);
   });
 
   it("forgets old days, but keeps the minutes", () => {
@@ -145,22 +163,34 @@ describe("practice", () => {
     practice(m, 5 * MIN, MON);
     practice(m, 5 * MIN, MON + KEEP_DAYS);
     expect(m.days[MON]).toBeUndefined();
-    expect(m.earned).toBe(18);
+    expect(m.earned).toBe(6);
   });
 });
 
-describe("outlook", () => {
-  it("shows that a new day brings more than longer today", () => {
+describe("the fill of a day", () => {
+  it("fills with the part of the daily practice, and is full with it", () => {
     const m = freshMedia();
-    expect(outlook(m, MON).today).toBe(9);
-    practice(m, 15 * MIN, MON);
-    expect(outlook(m, MON)).toEqual({ today: 0, tomorrow: 6 });
+    expect(fill(m, MON)).toBe(0);
+    expect(toFull(m, MON)).toBe(15);
+    practice(m, 5 * MIN, MON);
+    expect(fill(m, MON)).toBeCloseTo(1 / 3, 5);
+    expect(toFull(m, MON)).toBe(10);
+    expect(dayFull(m, MON)).toBe(false);
+    practice(m, 10 * MIN, MON);
+    expect(dayFull(m, MON)).toBe(true);
+    expect(fill(m, MON)).toBe(1);
+    expect(toFull(m, MON)).toBe(0);
   });
 
-  it("starts the next week on Sunday", () => {
+  it("shows the week of Milan: 12 minutes on Wednesday, 25 on Thursday", () => {
     const m = freshMedia();
-    week(m, 7, 15);
-    expect(outlook(m, MON + 6).tomorrow).toBe(9);
+    practice(m, 12 * MIN, MON + 2);
+    for (let i = 0; i < 25; i++) practice(m, MIN, MON + 3);
+    expect(m.days[MON + 2].min).toBe(7);
+    expect(m.days[MON + 3].min).toBe(9);
+    expect(weekMinutes(m, MON + 3)).toBe(16);
+    expect(dayFull(m, MON + 2)).toBe(false);
+    expect(dayFull(m, MON + 3)).toBe(true);
   });
 });
 

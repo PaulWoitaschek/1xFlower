@@ -2,16 +2,21 @@ import { dayOf } from "../rules/garden";
 import {
   balance,
   clockBack,
+  dayCap,
+  dayFull,
+  DAY_MAX,
+  fill,
   freshClock,
   mediaOf,
   monday,
   nextWord,
-  outlook,
   practice,
-  practiced,
   tick,
+  toFull,
   touch,
   validPin,
+  WEEK_MAX,
+  weekRoom,
   weekMinutes,
   type Media,
 } from "../rules/media";
@@ -150,10 +155,14 @@ function tock(persist = false) {
   const now = Date.now();
   const ms = tick(clock, now, running());
   if (!ms) return;
-  const gain = practice(mediaOf(garden), ms, today());
+  const media = mediaOf(garden);
+  const t = today();
+  const full = dayFull(media, t);
+  const gain = practice(media, ms, t);
   if (persist || gain) save();
   if (gain) gained(gain);
   else renderStrip();
+  if (!full && dayFull(media, t)) dayFilled();
 }
 
 /** the pond shows a new word */
@@ -176,35 +185,54 @@ export function initClock(isRunning: () => boolean) {
   setInterval(() => tock(true), TICK_MS);
 }
 
-/** what 5 more minutes in the pond bring, in a line for the child */
-export function outlookText(media: Media, t: number): string {
+/** what today brings and what it still needs, in a line for the child */
+export function todayText(media: Media, t: number): string {
   if (clockBack(media, t)) return "Die Uhr des Geräts stimmt nicht.";
-  const more = outlook(media, t);
-  if (!practiced(media, t)) return "Heute 5 Min.: +" + more.today + " Min.";
+  if (!weekRoom(media, t))
+    return "Deine Woche ist voll! Ab Montag gibt es wieder Minuten.";
+  if (dayFull(media, t)) {
+    const next = monday(t + 1) === monday(t) ? weekRoom(media, t) : WEEK_MAX;
+    return (
+      "Dein Tag ist voll! Morgen gibt es wieder bis zu " +
+      Math.min(DAY_MAX, next) +
+      " Min."
+    );
+  }
   return (
-    "5 Min. mehr heute: +" +
-    more.today +
-    " Min. · Morgen 5 Min.: +" +
-    more.tomorrow +
-    " Min."
+    "Heute: " +
+    (media.days[t]?.min || 0) +
+    " von " +
+    dayCap(media, t) +
+    " Min. · noch " +
+    toFull(media, t) +
+    " Min. üben"
   );
 }
 
 const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-/** 7 fields from Monday to Sunday: a day with practice in the pond fills its field */
+// 7 fields from Monday to Sunday. The practice in the pond fills the field of
+// its day until the daily practice, so the child sees why a long day stops
+// bringing minutes and a new day brings more.
 export function weekFields(media: Media, t: number): HTMLElement {
   const box = mk("span", "mdays");
   const mon = monday(t);
   box.setAttribute("aria-label", "Tage mit Übung in dieser Woche");
   DAYS.forEach((name, i) => {
     const day = mon + i;
+    const level = fill(media, day);
+    const full = level === 1;
     const field = mk(
       "i",
-      (practiced(media, day) ? "on" : "") + (day === t ? " now" : ""),
+      (level ? "on" : "") + (full ? " full" : "") + (day === t ? " now" : ""),
       name,
     );
-    field.title = practiced(media, day) ? name + ": geübt" : name;
+    field.style.setProperty("--fill", String(level));
+    field.title = full
+      ? name + ": voll"
+      : level
+        ? name + ": " + Math.round(level * 100) + " % voll"
+        : name;
     box.append(field);
   });
   return box;
@@ -213,7 +241,7 @@ export function weekFields(media: Media, t: number): HTMLElement {
 let stripKey = "";
 
 // The media time in the pond: the balance, the minutes and the days of this
-// week, and what 5 more minutes bring.
+// week, and what today brings.
 export function renderStrip() {
   const strip = $("mstrip");
   const on = mediaOn() && store.mode === "pond";
@@ -221,8 +249,14 @@ export function renderStrip() {
   if (!on) return;
   const media = mediaOf(garden);
   const t = today();
-  const hint = outlookText(media, t);
-  const key = [balance(media), weekMinutes(media, t), t, hint].join("|");
+  const hint = todayText(media, t);
+  const key = [
+    balance(media),
+    weekMinutes(media, t),
+    t,
+    hint,
+    Math.round(fill(media, t) * 20),
+  ].join("|");
   if (key === stripKey && strip.childElementCount) return;
   stripKey = key;
   const total = mk("span", "mbal");
@@ -231,7 +265,11 @@ export function renderStrip() {
   strip.replaceChildren(
     total,
     weekFields(media, t),
-    mk("span", "mweek", "Woche: " + weekMinutes(media, t) + " Min."),
+    mk(
+      "span",
+      "mweek",
+      "Woche: " + weekMinutes(media, t) + " von " + WEEK_MAX + " Min.",
+    ),
     mk("span", "mhint", hint),
   );
 }
@@ -239,11 +277,22 @@ export function renderStrip() {
 // New minutes of media time: the strip shows them for a moment.
 function gained(min: number) {
   renderStrip();
+  if (popStrip("+" + min + " Min.")) sfx("streak");
+}
+
+// The day became full: the strip says so for a moment.
+function dayFilled() {
+  renderStrip();
+  popStrip("Tag voll ✓", true);
+}
+
+function popStrip(text: string, long = false): boolean {
   const strip = $("mstrip");
-  if (strip.hidden) return;
-  const pop = mk("span", "mgain", "+" + min + " Min.");
+  if (strip.hidden) return false;
+  strip.querySelector(".mgain")?.remove();
+  const pop = mk("span", "mgain" + (long ? " long" : ""), text);
   pop.setAttribute("role", "status");
   strip.append(pop);
-  setTimeout(() => pop.remove(), reduce ? 2500 : 1800);
-  sfx("streak");
+  setTimeout(() => pop.remove(), long ? 4000 : reduce ? 2500 : 1800);
+  return true;
 }

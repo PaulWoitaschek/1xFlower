@@ -1,24 +1,25 @@
 import type { Garden } from "./garden";
 
 // The media time: the child earns minutes of screen time with the time of
-// practice in the pond. The reckoning has two steps, and both grow flatter
-// the more the child practices:
+// practice in the pond. The reckoning is simple on purpose, so that the child
+// and the parents can follow it:
 //
-// - A day brings at most 1 point, and its first minutes count the most:
-//   points of a day = 1 − e^(−minutes / (daily / 2))
-// - The points of a week from Monday to Sunday give its minutes:
-//   minutes of a week = WEEK_LIMIT · (1 − e^(−points / WEEK_SCALE))
+// - The daily practice brings DAY_MAX minutes, and less practice brings its
+//   part: with 15 minutes of daily practice, 5 minutes bring 3. More practice
+//   on the same day brings nothing more: the day is full.
+// - A week from Monday to Sunday brings at most WEEK_MAX minutes, so 5 days
+//   with the daily practice fill a week.
 //
-// So 5 days with the daily practice bring 45 minutes, more practice always
-// brings a bit more, and a week never reaches WEEK_LIMIT. When the minutes of
-// the week rise, the gain goes into the balance at once. The minutes stay
-// until the parents redeem them.
+// The minutes go into the balance at once and stay until the parents redeem
+// them.
 
-/** the minutes that a week comes near, but never reaches */
-export const WEEK_LIMIT = 60;
-/** chosen so that 5 days with the daily practice bring 45 minutes */
-export const WEEK_SCALE = 3.12;
-/** the minutes of practice a day, until the parents choose */
+/** the minutes that a week brings at most */
+export const WEEK_MAX = 45;
+/** the days with the daily practice that fill a week */
+export const FULL_DAYS = 5;
+/** the minutes that a day brings at most */
+export const DAY_MAX = WEEK_MAX / FULL_DAYS;
+/** the minutes of practice that bring DAY_MAX minutes, until the parents choose */
 export const DAILY = 15;
 export const DAILY_MIN = 5;
 export const DAILY_MAX = 30;
@@ -45,7 +46,7 @@ export interface Spent {
 }
 
 export interface Media {
-  /** the minutes of practice a day: 5 days with them bring 45 minutes */
+  /** the minutes of practice that bring DAY_MAX minutes */
   daily: number;
   days: Record<number, MediaDay>;
   /** all minutes earned */
@@ -94,44 +95,50 @@ export function weekMinutes(media: Media, today: number): number {
   return sum;
 }
 
-/** the points of a day with this practice, at most 1 */
-export const dayPoints = (minutes: number, daily: number) =>
-  1 - Math.exp(-minutes / (daily / 2));
+/** the minutes that a day with this practice brings, before the limit of the week */
+export const dayValue = (minutes: number, daily: number) =>
+  Math.floor((DAY_MAX * Math.min(minutes, daily)) / daily + 1e-9);
 
-/** the minutes of a week with these points, rounded */
-export const weekValue = (points: number) =>
-  Math.round(WEEK_LIMIT * (1 - Math.exp(-points / WEEK_SCALE)));
+/** the minutes that the week of `day` can still bring, until `day` */
+export const weekRoom = (media: Media, day: number) =>
+  Math.max(0, WEEK_MAX - weekMinutes(media, day));
 
-/** the minutes of the week of `day`, until `day`, with `more` minutes of practice on `day` */
-export function worth(media: Media, day: number, more = 0): number {
-  let points = 0;
-  for (let d = monday(day); d <= day; d++)
-    points += dayPoints(
-      practiced(media, d) + (d === day ? more : 0),
-      media.daily,
-    );
-  return weekValue(points);
+/** the minutes that `day` brings at most: DAY_MAX, or less when the week is nearly full */
+export const dayCap = (media: Media, day: number) =>
+  Math.min(DAY_MAX, (media.days[day]?.min || 0) + weekRoom(media, day));
+
+/**
+ * How full a day is, from 0 to 1: the part of the daily practice. A day of a
+ * media time saved before this reckoning is full when it brought DAY_MAX.
+ */
+export function fill(media: Media, day: number): number {
+  const got = (media.days[day]?.min || 0) / DAY_MAX;
+  return Math.min(1, Math.max(practiced(media, day) / media.daily, got));
 }
 
-/** what 5 more minutes of practice bring: today, and tomorrow */
-export function outlook(media: Media, today: number) {
-  const gain = (day: number) =>
-    Math.max(0, worth(media, day, 5) - weekMinutes(media, day));
-  return { today: gain(today), tomorrow: gain(today + 1) };
+/** the minutes of practice that `day` still needs to bring dayCap, whole */
+export function toFull(media: Media, day: number): number {
+  const need = (media.daily * dayCap(media, day)) / DAY_MAX;
+  return Math.max(0, Math.ceil(need - practiced(media, day) - 1e-9));
 }
+
+/** more practice on this day brings nothing: the day is full, or the week */
+export const dayFull = (media: Media, day: number) =>
+  fill(media, day) >= 1 || (media.days[day]?.min || 0) >= dayCap(media, day);
 
 /** the clock of the device stood on a later day: until then nothing counts */
 export const clockBack = (media: Media, today: number) => today < media.latest;
 
-// Time of practice in the pond. The minutes of the week that it adds go into
-// the balance at once; returns them. Minutes that the week brought before
-// stay: only what goes beyond them counts, so nothing counts twice.
+// Time of practice in the pond. The minutes that the day brings go into the
+// balance at once; returns them. A day keeps the minutes that it brought
+// before, also when they were more, so nothing counts twice.
 export function practice(media: Media, ms: number, today: number): number {
   if (ms <= 0 || clockBack(media, today)) return 0;
   media.latest = today;
   const day = (media.days[today] ||= { min: 0 });
   day.ms = (day.ms || 0) + ms;
-  const gain = Math.max(0, worth(media, today) - weekMinutes(media, today));
+  const want = dayValue(practiced(media, today), media.daily);
+  const gain = Math.min(Math.max(0, want - day.min), weekRoom(media, today));
   day.min += gain;
   media.earned += gain;
   for (const key of Object.keys(media.days)) {

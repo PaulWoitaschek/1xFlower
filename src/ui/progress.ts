@@ -21,18 +21,21 @@ import {
   balance,
   clockBack,
   DAILY_MAX,
+  DAY_MAX,
+  dayFull,
   DAILY_MIN,
   DAILY_STEP,
   DEFAULT_PIN,
   KEEP_DAYS,
   mediaOf,
   monday,
+  WEEK_MAX,
   redeem,
   setDaily,
   unblock,
   weekMinutes,
 } from "../rules/media";
-import { choosePin, mediaOn, outlookText, weekFields, withPin } from "./media";
+import { choosePin, mediaOn, todayText, weekFields, withPin } from "./media";
 import { orchardOf, orchardWords } from "../rules/orchard";
 import { pairText } from "./orchard";
 import { pondOf, pondWords } from "../rules/pond";
@@ -174,7 +177,7 @@ function mediaPart() {
   const week = mk("div", "smlab");
   week.append(
     mk("span", null, "Diese Woche"),
-    mk("b", null, weekMinutes(media, t) + " Min."),
+    mk("b", null, weekMinutes(media, t) + " von " + WEEK_MAX + " Min."),
   );
   const now = mk("div", "smlab");
   now.append(
@@ -185,11 +188,15 @@ function mediaPart() {
     week,
     weekFields(media, t),
     now,
-    mk("p", "smtip", outlookText(media, t)),
+    mk("p", "smtip", todayText(media, t)),
     mk(
       "p",
       "shint",
-      "Jede Minute im Teich bringt Medienzeit. Die ersten Minuten eines Tages bringen am meisten. Darum bringt ein neuer Tag mehr als noch länger heute.",
+      "Jeder Tag hat ein Feld. Die Übung im Teich füllt es. Ein volles Feld bringt " +
+        DAY_MAX +
+        " Min., und dann gibt es an diesem Tag nichts mehr. Morgen gibt es ein neues Feld. In einer Woche gibt es höchstens " +
+        WEEK_MAX +
+        " Min.",
     ),
   );
   return part;
@@ -399,6 +406,21 @@ function mediaParent() {
       mk("small", null, weekday(day)),
       mk("b", null, day > t ? "–" : minutes(media.days[day]?.ms || 0)),
     );
+    // the minutes of media time that the day brought, so the parents see
+    // that the first minutes of a day bring the most
+    const brought = media.days[day]?.min || 0;
+    if (day <= t)
+      cell.append(
+        mk("span", "smgot", "+" + brought + (dayFull(media, day) ? " ✓" : "")),
+      );
+    cell.title =
+      longDate(day) +
+      ": " +
+      minutes(media.days[day]?.ms || 0) +
+      " im Teich, +" +
+      brought +
+      " Min. Medienzeit" +
+      (dayFull(media, day) ? ", der Tag ist voll" : "");
     days.append(cell);
   }
   part.append(mk("p", "smlabel", "Im Teich diese Woche:"), days);
@@ -439,9 +461,13 @@ function mediaParent() {
     mk(
       "p",
       "shint",
-      "Es zählt die Zeit im Teich, auf diesem Gerät. An 5 Tagen je " +
+      "Es zählt die Zeit im Teich, auf diesem Gerät. " +
         media.daily +
-        " Min. bringen etwa 45 Minuten in der Woche. Mehr Übung bringt immer ein bisschen mehr, aber nie 60 Minuten, und ein neuer Tag bringt mehr als ein langer. Nach 20 Sekunden ohne Eingabe hält die Uhr an, und ein Wort zählt höchstens 2 Minuten.",
+        " Min. Übung bringen " +
+        DAY_MAX +
+        " Min. Medienzeit, weniger Übung ihren Teil. Mehr Übung am selben Tag bringt nichts mehr. Eine Woche bringt höchstens " +
+        WEEK_MAX +
+        " Min., also reichen 5 volle Tage. Nach 20 Sekunden ohne Eingabe hält die Uhr an, und ein Wort zählt höchstens 2 Minuten.",
     ),
     pin,
   );

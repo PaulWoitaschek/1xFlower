@@ -291,7 +291,18 @@ h1 span {
   background: var(--key);
   color: var(--muted);
 }
+/* the practice fills the field of its day from below */
 .mdays i.on {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--c-pond) 60%, var(--key))
+      calc(var(--fill, 0) * 100%),
+    var(--key) 0
+  );
+  border-color: color-mix(in srgb, var(--c-pond) 60%, var(--line));
+  color: var(--ink);
+}
+.mdays i.full {
   background: var(--c-pond);
   border-color: var(--c-pond);
   color: #fff;
@@ -312,6 +323,9 @@ h1 span {
   font-weight: 600;
   animation: mgain 1.8s ease-out forwards;
   pointer-events: none;
+}
+.mgain.long {
+  animation-duration: 4s;
 }
 @keyframes mgain {
   0% {
@@ -3125,6 +3139,12 @@ body[data-mode="pond"] .hero .fl {
 }
 .smday.now {
   border-color: var(--gold);
+}
+.smgot {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--c-pond);
+  white-space: nowrap;
 }
 .smday small {
   color: var(--muted);

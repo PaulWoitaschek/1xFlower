@@ -36,10 +36,9 @@ Das Kind wählt selbst, welche Wörter es übt.
 
 ### Die Wünsche
 
+- Die Rechnung ist **einfach**. Kind und Eltern können sie im Kopf nachrechnen.
 - Wer **an vielen Tagen** übt, bekommt am meisten.
-- Wer mehr übt, bekommt **immer ein bisschen mehr**.
-- Etwa **45 Minuten** in der Woche sind an 5 Tagen gut erreichbar.
-- **60 Minuten** sind die Grenze. Man kommt ihr nahe, erreicht sie aber nie.
+- **45 Minuten** in der Woche sind die feste Grenze. 5 volle Tage erreichen sie.
 
 ### Was zählt: die Zeit im Teich
 
@@ -64,64 +63,48 @@ Er braucht nur länger für jedes Wort.
 
 ### Die Rechnung
 
-Die Rechnung hat zwei Stufen.
-Beide werden flacher, je mehr man übt.
+**Ein Tag bringt höchstens 9 Minuten.**
+Die Übungszeit am Tag bringt 9 Minuten Medienzeit, weniger Übung ihren Teil.
+Mit 15 Minuten Übungszeit am Tag gilt also:
 
-**Stufe 1: Punkte pro Tag.**
-Jeder Tag bringt höchstens 1 Punkt.
-Die ersten Minuten eines Tages zählen am meisten.
-
-```
-Punkte am Tag = 1 − e^(−Minuten im Teich / 7,5)
-```
-
-| Minuten im Teich | 5    | 10   | 15   | 25   | 50   |
-| ---------------- | ---- | ---- | ---- | ---- | ---- |
-| Punkte           | 0,49 | 0,74 | 0,86 | 0,96 | 1,00 |
-
-**Stufe 2: Minuten pro Woche.**
-Die Punkte von Montag bis Sonntag werden zusammengezählt.
+| Minuten im Teich | 5   | 10  | 12  | 15  | 25  |
+| ---------------- | --- | --- | --- | --- | --- |
+| Medienzeit       | 3   | 6   | 7   | 9   | 9   |
 
 ```
-Medienzeit der Woche = 60 · (1 − e^(−Punkte der Woche / 3,12))
+Medienzeit am Tag = 9 · (Minuten im Teich, höchstens die Übungszeit am Tag) / Übungszeit am Tag
 ```
 
-Das Spiel rundet auf ganze Minuten, ab 0,5 nach oben.
-Steigt die Medienzeit der Woche, kommt der Zuwachs sofort ins Guthaben.
-Die erste Minute kommt deshalb schon nach etwa 12 Sekunden Übung.
+Das Spiel rundet ab. Eine Minute Medienzeit kommt erst, wenn sie ganz verdient ist,
+mit 15 Minuten Übungszeit am Tag also alle 100 Sekunden.
+Die Minuten kommen sofort ins Guthaben.
+Ist die Übungszeit am Tag erreicht, ist **der Tag voll**.
+Mehr Übung an diesem Tag bringt nichts mehr.
+
+**Eine Woche bringt höchstens 45 Minuten.**
+Die Woche geht von Montag bis Sonntag.
+5 volle Tage bringen 45 Minuten. Danach bringt die Woche nichts mehr.
 
 ### Beispiele
 
 | Woche im Teich           | Übungszeit | Medienzeit |
 | ------------------------ | ---------- | ---------- |
-| 1 Tag mit 50 Min         | 50 Min     | 16 Min     |
-| 2 Tage mit je 25 Min     | 50 Min     | 28 Min     |
-| 5 Tage mit je 5 Min      | 25 Min     | 32 Min     |
-| 7 Tage mit je 5 Min      | 35 Min     | 40 Min     |
-| 5 Tage mit je 10 Min     | 50 Min     | 42 Min     |
+| 1 Tag mit 50 Min         | 50 Min     | 9 Min      |
+| 2 Tage mit je 25 Min     | 50 Min     | 18 Min     |
+| 5 Tage mit je 5 Min      | 25 Min     | 15 Min     |
+| 7 Tage mit je 5 Min      | 35 Min     | 21 Min     |
+| 5 Tage mit je 10 Min     | 50 Min     | 30 Min     |
 | **5 Tage mit je 15 Min** | **75 Min** | **45 Min** |
-| 7 Tage mit je 15 Min     | 105 Min    | 51 Min     |
+| 7 Tage mit je 15 Min     | 105 Min    | 45 Min     |
 
-Bei gleicher Übungszeit gewinnt immer die Woche mit mehr Übungstagen.
-Mehr als 54 Minuten in einer Woche sind nicht möglich.
-
-### Stellschrauben
-
-| Zahl | Bedeutung                                                                            |
-| ---- | ------------------------------------------------------------------------------------ |
-| 7,5  | Wie schnell ein Tag voll ist. Das ist die Hälfte der Übungszeit am Tag, siehe unten. |
-| 3,12 | So gewählt, dass 5 Tage mit der Übungszeit am Tag genau 45 Minuten ergeben.          |
-| 60   | Die Grenze, die man nie erreicht.                                                    |
+Bei gleicher Übungszeit gewinnt die Woche mit mehr Übungstagen.
 
 ### Einstellung für Eltern: Übungszeit am Tag
 
 - Die Eltern stellen die **Übungszeit am Tag** ein:
   5, 10, 15, 20, 25 oder 30 Minuten. Am Anfang sind es 15 Minuten.
-- Die Übungszeit am Tag heißt:
-  An 5 Tagen so lange üben bringt 45 Minuten in der Woche.
-- Das Spiel setzt die Zahl 7,5 auf die Hälfte der Übungszeit am Tag.
-  Die Zahl 3,12 bleibt.
-- Die Einstellung gilt für die ganze laufende Woche.
+- So lange üben bringt 9 Minuten. Die 9 und die 45 bleiben immer gleich.
+- Die Einstellung gilt für die Minuten, die ab jetzt dazukommen.
 
 ### Guthaben und Einlösen
 
@@ -142,18 +125,21 @@ Mehr als 54 Minuten in einer Woche sind nicht möglich.
 Im Teich, über dem Wort, und im Blatt „Meine Sterne“:
 
 - das Guthaben in Minuten,
-- die Minuten dieser Woche,
+- die Minuten dieser Woche, zum Beispiel „Woche: 26 von 45 Min.“,
 - **7 Felder** für Montag bis Sonntag.
-  Ein Tag mit Übung im Teich füllt sein Feld.
-- eine Zeile, die zeigt, was sich lohnt, zum Beispiel:
-  - „Heute 5 Min.: +9 Min.“, solange heute noch nichts geübt ist,
-  - „5 Min. mehr heute: +1 Min. · Morgen 5 Min.: +4 Min.“
+  Die Übung im Teich füllt das Feld ihres Tages von unten.
+  Ein voller Tag hat ein ganz gefülltes Feld.
+- eine Zeile für heute:
+  - „Heute: 6 von 9 Min. · noch 5 Min. üben“,
+  - „Dein Tag ist voll! Morgen gibt es wieder bis zu 9 Min.“,
+  - „Deine Woche ist voll! Ab Montag gibt es wieder Minuten.“
 
 So merkt das Kind: Ein neuer Tag bringt mehr als noch länger heute.
 
 Kommen neue Minuten ins Guthaben, zeigt der Teich kurz „+1 Min.“.
-Im Blatt „Meine Sterne“ steht dazu „gespart, bis du sie einlöst“
-und die Minuten im Teich von heute.
+Wird der Tag voll, zeigt er kurz „Tag voll ✓“.
+Im Blatt „Meine Sterne“ steht dazu „gespart, bis du sie einlöst“,
+die Minuten im Teich von heute und ein Satz, der die Felder erklärt.
 
 ### Was Eltern sehen
 
@@ -162,21 +148,21 @@ Unter „Für Eltern“:
 - Kacheln für Guthaben, diese Woche und heute im Teich,
 - die Knöpfe zum Einlösen,
 - die Übungszeit am Tag mit − und +,
-- die Minuten im Teich an jedem Tag der Woche,
+- die Minuten im Teich an jedem Tag der Woche
+  und die Medienzeit, die der Tag gebracht hat, mit ✓, wenn er voll ist,
 - die Medienzeit der letzten Wochen, höchstens 4,
 - die letzten Einlösungen,
 - den Knopf **PIN ändern**.
 
 ### Spielstände von vor dem Umbau
 
-- Früher brachte ein Tagesziel in Wörtern 10 Minuten,
-  höchstens 45 Minuten in der Woche.
-- Das neue Modell gilt sofort, auch für die laufende Woche.
-- Tage vor dem Umbau haben keine Zeit im Teich gespeichert. Sie zählen als 0 Minuten.
-- Minuten, die das alte Modell in dieser Woche schon gebracht hat, bleiben im Guthaben.
-- Das neue Modell bringt in dieser Woche nur das, was über diese Minuten hinausgeht.
-  So zählt nichts doppelt.
-- Das alte Tagesziel in Wörtern fällt weg. Die Übungszeit am Tag beginnt mit 15 Minuten.
+- Früher brachte ein Tagesziel in Wörtern 10 Minuten.
+  Danach gab es eine Weile eine Rechnung mit einer weichen Grenze von 60 Minuten.
+- Die einfache Rechnung gilt sofort, auch für die laufende Woche.
+- Jeder Tag behält die Minuten, die er schon gebracht hat, auch wenn es mehr als 9 waren.
+  Ein solcher Tag ist voll. Nichts zählt doppelt, und kein Kind verliert Minuten.
+- Die Grenze von 45 Minuten gilt auch für die Woche des Umbaus.
+  Was sie schon gebracht hat, zählt mit.
 
 ### Sonst
 
@@ -196,7 +182,8 @@ Unter „Für Eltern“:
 | Schummeln mit Fehlern? | Keine eigene Regel                                                                | Wer Fehler macht, bekommt pro Minute nicht mehr. Auch die Übung mit Tipp ist Übung. |
 | Wörter des Teichs      | Das Kind wählt sie selbst, ohne PIN                                               | Es zählt die Zeit, nicht die Wörter. Leichte Wörter bringen keine Minute mehr.      |
 | Trödeln?               | Die Uhr hält nach 20 Sekunden ohne Eingabe an, ein Wort zählt höchstens 2 Minuten | Pausen zählen nicht, langsames, echtes Üben schon.                                  |
-| Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 15                                 | Eltern denken in Minuten, nicht in einer Zahl wie 7,5.                              |
+| Rechnung               | Linear bis 9 Minuten am Tag, feste Grenze von 45 in der Woche                     | Die weiche Grenze von 60 Minuten verstand niemand, auch die Eltern nicht.           |
+| Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 15                                 | Eltern denken in Minuten.                                                           |
 | Guthaben               | Bleibt über die Wochen                                                            | So lösen die Eltern ein, wann sie wollen, zum Beispiel am Wochenende.               |
-| Woche des Umbaus       | Neues Modell sofort, schon verdiente Minuten werden angerechnet                   | Kein Kind verliert Minuten, und nichts zählt doppelt.                               |
-| Runden                 | Auf ganze Minuten, ab 0,5 nach oben                                               | Nur so ergeben 5 Tage mit der Übungszeit am Tag genau 45 Minuten.                   |
+| Umbau                  | Neue Rechnung sofort, jeder Tag behält seine Minuten                              | Kein Kind verliert Minuten, und nichts zählt doppelt.                               |
+| Runden                 | Ab                                                                                | Eine Minute kommt erst, wenn sie ganz verdient ist.                                 |

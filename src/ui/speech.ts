@@ -56,7 +56,24 @@ function pickVoices() {
   }
 }
 
+// The browser plays sound only after the first tap or key. What the voice
+// should read before it, as the first word when the game starts in the pond,
+// it reads at the first tap.
+let tapped = false;
+let waiting: (() => void) | null = null;
+
+function wake() {
+  tapped = true;
+  document.removeEventListener("pointerdown", wake, true);
+  document.removeEventListener("keydown", wake, true);
+  const read = waiting;
+  waiting = null;
+  read?.();
+}
+
 export function initSpeech() {
+  document.addEventListener("pointerdown", wake, true);
+  document.addEventListener("keydown", wake, true);
   const s = synth();
   if (!s) return;
   pickVoices();
@@ -150,6 +167,7 @@ function speak(texts: string[], rate: number, lang: Lang) {
 // Reads the texts one after the other. It stops what the voice reads now.
 export function say(texts: string[], rate = 0.8, lang: Lang = "de") {
   hush();
+  if (!tapped) waiting = () => say(texts, rate, lang);
   if (texts.every((text) => hasClip(text, lang))) void play(texts, rate, lang);
   else speak(texts, rate, lang);
 }
@@ -186,6 +204,7 @@ export async function saySwing(syllables: string[]): Promise<number[] | null> {
 
 export function hush() {
   turn++;
+  waiting = null;
   for (const source of playing)
     try {
       source.stop();

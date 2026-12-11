@@ -364,6 +364,22 @@ test("the pond plays the recordings of a word and its sentence", async ({
   expect(await spoken(page)).toEqual([]);
 });
 
+test("the pond reads each word also without sound, the first again at the first tap", async ({
+  page,
+}) => {
+  await listen(page);
+  // an own word without a recording: the voice of the browser reads it
+  await pondWith(page, { own: ["Quokka"] });
+  await expect.poll(() => spoken(page)).toEqual(["Quokka", "Quokka"]);
+
+  // the browser may have kept the voice quiet before the first tap
+  await type(page, "Quokka");
+  // and the next word comes with its voice too
+  await expect
+    .poll(async () => (await spoken(page)).length, { timeout: 5000 })
+    .toBe(6);
+});
+
 test("the pond plays the recording of a word in syllables, and the frog hops along", async ({
   page,
 }) => {
@@ -390,8 +406,6 @@ test("the voice of the browser reads an own word without a recording", async ({
 }) => {
   await listen(page);
   await pondWith(page, { own: ["Spiel-platz"] });
-
-  await page.locator("#cue").click();
 
   await expect.poll(() => spoken(page)).toEqual(["Spielplatz", "Spielplatz"]);
 });

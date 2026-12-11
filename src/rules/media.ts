@@ -5,7 +5,7 @@ import type { Garden } from "./garden";
 // and the parents can follow it:
 //
 // - The daily practice brings DAY_MAX minutes, and less practice brings its
-//   part: with 15 minutes of daily practice, 5 minutes bring 3. More practice
+//   part: with 20 minutes of daily practice, 5 minutes bring 2. More practice
 //   on the same day brings nothing more: the day is full.
 // - A week from Monday to Sunday brings at most WEEK_MAX minutes, so 5 days
 //   with the daily practice fill a week.
@@ -20,7 +20,7 @@ export const FULL_DAYS = 5;
 /** the minutes that a day brings at most */
 export const DAY_MAX = WEEK_MAX / FULL_DAYS;
 /** the minutes of practice that bring DAY_MAX minutes, until the parents choose */
-export const DAILY = 15;
+export const DAILY = 20;
 export const DAILY_MIN = 5;
 export const DAILY_MAX = 30;
 export const DAILY_STEP = 5;

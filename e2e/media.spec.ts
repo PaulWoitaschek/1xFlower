@@ -172,7 +172,7 @@ test("minutes of a day of the reckoning before stay, and the day is full", async
   await expect(strip.locator(".mbal b")).toHaveText("10");
   await page.locator("#starBtn").click();
   await page.getByText("Für Eltern").click();
-  await expect(page.locator(".smgoal")).toHaveText("15 Min.");
+  await expect(page.locator(".smgoal")).toHaveText("20 Min.");
 });
 
 test("the media time is on from the start, with the PIN 0000", async ({

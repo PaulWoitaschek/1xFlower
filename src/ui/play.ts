@@ -303,7 +303,8 @@ function newTask() {
   endRainbow();
   render();
   if (pondMode()) wordShown();
-  if (pondMode() && store.sound) speakTask();
+  // the child must hear the word to write it, so the pond reads it also without sound
+  if (pondMode()) speakTask();
   if (orchardMode()) speakOrchardTask();
 }
 
@@ -621,9 +622,7 @@ function pondFlow(): TypedFlow<Verdict> {
     runTip: (verdict) => runTip(word, verdict),
     solution: (verdict) => solutionHtml(word, verdict),
     onRight: () => {},
-    onSolution: () => {
-      if (store.sound) say([word.text]);
-    },
+    onSolution: () => say([word.text]),
     extra: () => "",
     wait: 0,
   };

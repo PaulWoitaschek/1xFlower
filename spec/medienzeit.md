@@ -65,18 +65,18 @@ Er braucht nur länger für jedes Wort.
 
 **Ein Tag bringt höchstens 9 Minuten.**
 Die Übungszeit am Tag bringt 9 Minuten Medienzeit, weniger Übung ihren Teil.
-Mit 15 Minuten Übungszeit am Tag gilt also:
+Mit 20 Minuten Übungszeit am Tag gilt also:
 
-| Minuten im Teich | 5   | 10  | 12  | 15  | 25  |
+| Minuten im Teich | 5   | 10  | 15  | 20  | 30  |
 | ---------------- | --- | --- | --- | --- | --- |
-| Medienzeit       | 3   | 6   | 7   | 9   | 9   |
+| Medienzeit       | 2   | 4   | 6   | 9   | 9   |
 
 ```
 Medienzeit am Tag = 9 · (Minuten im Teich, höchstens die Übungszeit am Tag) / Übungszeit am Tag
 ```
 
 Das Spiel rundet ab. Eine Minute Medienzeit kommt erst, wenn sie ganz verdient ist,
-mit 15 Minuten Übungszeit am Tag also alle 100 Sekunden.
+mit 20 Minuten Übungszeit am Tag also alle 2 Minuten und 14 Sekunden.
 Die Minuten kommen sofort ins Guthaben.
 Ist die Übungszeit am Tag erreicht, ist **der Tag voll**.
 Mehr Übung an diesem Tag bringt nichts mehr.
@@ -87,24 +87,26 @@ Die Woche geht von Montag bis Sonntag.
 
 ### Beispiele
 
-| Woche im Teich           | Übungszeit | Medienzeit |
-| ------------------------ | ---------- | ---------- |
-| 1 Tag mit 50 Min         | 50 Min     | 9 Min      |
-| 2 Tage mit je 25 Min     | 50 Min     | 18 Min     |
-| 5 Tage mit je 5 Min      | 25 Min     | 15 Min     |
-| 7 Tage mit je 5 Min      | 35 Min     | 21 Min     |
-| 5 Tage mit je 10 Min     | 50 Min     | 30 Min     |
-| **5 Tage mit je 15 Min** | **75 Min** | **45 Min** |
-| 7 Tage mit je 15 Min     | 105 Min    | 45 Min     |
+| Woche im Teich           | Übungszeit  | Medienzeit |
+| ------------------------ | ----------- | ---------- |
+| 1 Tag mit 50 Min         | 50 Min      | 9 Min      |
+| 2 Tage mit je 25 Min     | 50 Min      | 18 Min     |
+| 5 Tage mit je 5 Min      | 25 Min      | 10 Min     |
+| 7 Tage mit je 5 Min      | 35 Min      | 14 Min     |
+| 5 Tage mit je 10 Min     | 50 Min      | 20 Min     |
+| **5 Tage mit je 20 Min** | **100 Min** | **45 Min** |
+| 7 Tage mit je 20 Min     | 140 Min     | 45 Min     |
 
 Bei gleicher Übungszeit gewinnt die Woche mit mehr Übungstagen.
 
 ### Einstellung für Eltern: Übungszeit am Tag
 
 - Die Eltern stellen die **Übungszeit am Tag** ein:
-  5, 10, 15, 20, 25 oder 30 Minuten. Am Anfang sind es 15 Minuten.
+  5, 10, 15, 20, 25 oder 30 Minuten. Am Anfang sind es 20 Minuten.
 - So lange üben bringt 9 Minuten. Die 9 und die 45 bleiben immer gleich.
 - Die Einstellung gilt für die Minuten, die ab jetzt dazukommen.
+- Ein Gerät, das schon eine Übungszeit hat, behält sie.
+  Früher waren es am Anfang 15 Minuten.
 
 ### Guthaben und Einlösen
 
@@ -183,7 +185,7 @@ Unter „Für Eltern“:
 | Wörter des Teichs      | Das Kind wählt sie selbst, ohne PIN                                               | Es zählt die Zeit, nicht die Wörter. Leichte Wörter bringen keine Minute mehr.      |
 | Trödeln?               | Die Uhr hält nach 20 Sekunden ohne Eingabe an, ein Wort zählt höchstens 2 Minuten | Pausen zählen nicht, langsames, echtes Üben schon.                                  |
 | Rechnung               | Linear bis 9 Minuten am Tag, feste Grenze von 45 in der Woche                     | Die weiche Grenze von 60 Minuten verstand niemand, auch die Eltern nicht.           |
-| Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 15                                 | Eltern denken in Minuten.                                                           |
+| Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 20                                 | Eltern denken in Minuten. 15 Minuten waren zu wenig Übung für 9 Minuten.            |
 | Guthaben               | Bleibt über die Wochen                                                            | So lösen die Eltern ein, wann sie wollen, zum Beispiel am Wochenende.               |
 | Umbau                  | Neue Rechnung sofort, jeder Tag behält seine Minuten                              | Kein Kind verliert Minuten, und nichts zählt doppelt.                               |
 | Runden                 | Ab                                                                                | Eine Minute kommt erst, wenn sie ganz verdient ist.                                 |

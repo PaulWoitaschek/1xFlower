@@ -248,7 +248,7 @@ export function tipHtml(word: Word, verdict: Verdict): string {
 // The frog hops from syllable to syllable, and the voice says each one. An
 // own word has no such recording: the frog hops in a steady beat, and the
 // child speaks the syllables.
-async function swing(word: Word, speak: boolean) {
+async function swing(word: Word) {
   const box = document.getElementById("swing");
   if (!box) return;
   const bows = box.querySelectorAll<HTMLElement>(".bow");
@@ -266,7 +266,7 @@ async function swing(word: Word, speak: boolean) {
     bow.classList.add("sung");
     sfx("hop");
   };
-  const starts = speak ? await saySwing(word.syllables) : null;
+  const starts = await saySwing(word.syllables);
   // the child may be at the next word by now
   if (!box.isConnected) return;
   word.syllables.forEach((_, i) =>
@@ -274,23 +274,23 @@ async function swing(word: Word, speak: boolean) {
   );
 }
 
-// Shows and reads the tip. A word to remember shows for a moment.
+// Shows and reads the tip, also without sound. A word to remember shows for a
+// moment.
 export function runTip(word: Word, verdict: Verdict) {
-  const speak = store.sound;
   const tip = verdict.tip;
-  if (tip === "schwingen") return void swing(word, speak);
+  if (tip === "schwingen") return void swing(word);
   if (tip === "merken") {
     sess.flash = true;
     later(() => {
       sess.flash = false;
       hooks.render();
     }, FLASH_MS);
-    if (speak) say([word.text]);
+    say([word.text]);
     return;
   }
   if (tip === "gross" || tip === "klein") return;
   const help = verdict.spot?.help;
-  if (speak) say(help ? [help.replaceAll("-", "")] : [word.text]);
+  say(help ? [help.replaceAll("-", "")] : [word.text]);
 }
 
 // The right text after two wrong tries. The wrong letters stand out.

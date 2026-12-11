@@ -33,7 +33,8 @@ Es lernt dabei die vier Strategien von FRESCH:
 ## Ein Wort
 
 1. Das Kind sieht ein Bild und einen Satz mit einer Lücke.
-2. Eine aufgenommene Stimme liest das Wort und den Satz vor.
+2. Eine aufgenommene Stimme liest das Wort und den Satz vor,
+   auch wenn der Ton aus ist. Das Symbol 🔊 liest beides noch einmal vor.
    Eigene Wörter liest die Stimme des Browsers vor.
 3. Das Kind tippt das Wort auf einer Tastatur im Spiel.
 4. **Richtig beim ersten Versuch:** Die Seerose wächst, wenn sie heute wachsen kann.

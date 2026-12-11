@@ -68,11 +68,11 @@ describe("the reckoning", () => {
     const examples: [number, number, number][] = [
       [1, 50, 9],
       [2, 25, 18],
-      [5, 5, 15],
-      [7, 5, 21],
-      [5, 10, 30],
-      [5, 15, 45],
-      [7, 15, 45],
+      [5, 5, 10],
+      [7, 5, 14],
+      [5, 10, 20],
+      [5, 20, 45],
+      [7, 20, 45],
     ];
     for (const [days, minutes, media] of examples) {
       const m = freshMedia();
@@ -107,20 +107,21 @@ describe("the reckoning", () => {
 
   it("starts each week anew", () => {
     const m = freshMedia();
-    week(m, 7, 15);
+    week(m, 7, 20);
     practice(m, 5 * MIN, MON + 7);
-    expect(weekMinutes(m, MON + 7)).toBe(3);
-    expect(balance(m)).toBe(45 + 3);
+    expect(weekMinutes(m, MON + 7)).toBe(2);
+    expect(balance(m)).toBe(45 + 2);
   });
 });
 
 describe("practice", () => {
   it("puts the gain into the balance at once", () => {
     const m = freshMedia();
-    expect(practice(m, 5 * MIN, MON)).toBe(3);
-    expect(practice(m, 10 * MIN, MON)).toBe(6);
+    expect(practice(m, 5 * MIN, MON)).toBe(2);
+    expect(practice(m, 10 * MIN, MON)).toBe(4);
+    expect(practice(m, 10 * MIN, MON)).toBe(3);
     expect(practice(m, 10 * MIN, MON)).toBe(0);
-    expect(m.days[MON]).toEqual({ ms: 25 * MIN, min: 9 });
+    expect(m.days[MON]).toEqual({ ms: 35 * MIN, min: 9 });
     expect(balance(m)).toBe(9);
   });
 
@@ -132,8 +133,8 @@ describe("practice", () => {
     expect(dayFull(m, MON)).toBe(true);
     expect(practice(m, 5 * MIN, MON)).toBe(0);
     expect(m.days[MON].min).toBe(14);
-    expect(practice(m, 5 * MIN, MON + 1)).toBe(3);
-    expect(balance(m)).toBe(17);
+    expect(practice(m, 5 * MIN, MON + 1)).toBe(2);
+    expect(balance(m)).toBe(16);
   });
 
   it("fills the week only up to WEEK_MAX", () => {
@@ -141,7 +142,7 @@ describe("practice", () => {
     m.days[MON] = { min: 40 };
     m.earned = 40;
     expect(dayCap(m, MON + 1)).toBe(5);
-    expect(toFull(m, MON + 1)).toBe(9);
+    expect(toFull(m, MON + 1)).toBe(12);
     expect(practice(m, 15 * MIN, MON + 1)).toBe(5);
     expect(dayFull(m, MON + 1)).toBe(true);
     expect(weekRoom(m, MON + 1)).toBe(0);
@@ -155,7 +156,7 @@ describe("practice", () => {
     expect(m.days[MON]).toBeUndefined();
     unblock(m, MON);
     expect(clockBack(m, MON)).toBe(false);
-    expect(practice(m, 5 * MIN, MON)).toBe(3);
+    expect(practice(m, 5 * MIN, MON)).toBe(2);
   });
 
   it("forgets old days, but keeps the minutes", () => {
@@ -163,7 +164,7 @@ describe("practice", () => {
     practice(m, 5 * MIN, MON);
     practice(m, 5 * MIN, MON + KEEP_DAYS);
     expect(m.days[MON]).toBeUndefined();
-    expect(m.earned).toBe(6);
+    expect(m.earned).toBe(4);
   });
 });
 
@@ -171,12 +172,12 @@ describe("the fill of a day", () => {
   it("fills with the part of the daily practice, and is full with it", () => {
     const m = freshMedia();
     expect(fill(m, MON)).toBe(0);
-    expect(toFull(m, MON)).toBe(15);
+    expect(toFull(m, MON)).toBe(20);
     practice(m, 5 * MIN, MON);
-    expect(fill(m, MON)).toBeCloseTo(1 / 3, 5);
-    expect(toFull(m, MON)).toBe(10);
+    expect(fill(m, MON)).toBeCloseTo(1 / 4, 5);
+    expect(toFull(m, MON)).toBe(15);
     expect(dayFull(m, MON)).toBe(false);
-    practice(m, 10 * MIN, MON);
+    practice(m, 15 * MIN, MON);
     expect(dayFull(m, MON)).toBe(true);
     expect(fill(m, MON)).toBe(1);
     expect(toFull(m, MON)).toBe(0);
@@ -186,9 +187,9 @@ describe("the fill of a day", () => {
     const m = freshMedia();
     practice(m, 12 * MIN, MON + 2);
     for (let i = 0; i < 25; i++) practice(m, MIN, MON + 3);
-    expect(m.days[MON + 2].min).toBe(7);
+    expect(m.days[MON + 2].min).toBe(5);
     expect(m.days[MON + 3].min).toBe(9);
-    expect(weekMinutes(m, MON + 3)).toBe(16);
+    expect(weekMinutes(m, MON + 3)).toBe(14);
     expect(dayFull(m, MON + 2)).toBe(false);
     expect(dayFull(m, MON + 3)).toBe(true);
   });

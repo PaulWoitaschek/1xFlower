@@ -244,7 +244,7 @@ h1 span {
   font-size: 0.85rem;
   font-weight: 700;
 }
-/* the media time in the pond: the balance, the days of the week and what 5 more minutes bring */
+/* the media time in the pond: this week and today */
 .mstrip {
   position: relative;
   display: flex;
@@ -259,7 +259,7 @@ h1 span {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.mbal b {
+.mweek b {
   font-family: var(--display);
   font-size: 1.15rem;
   font-weight: 600;
@@ -3093,8 +3093,19 @@ body[data-mode="pond"] .hero .fl {
   font-size: 1.2rem;
   font-weight: 600;
 }
-.ssheet .smcenter {
-  text-align: center;
+.smweek {
+  display: grid;
+  gap: 10px;
+}
+.smnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.smnav .btn {
+  font-size: 1.4rem;
+  padding: 4px 12px;
 }
 .ssheet .swarn {
   color: var(--berry);
@@ -3103,9 +3114,6 @@ body[data-mode="pond"] .hero .fl {
 }
 .spart > .btn {
   align-self: flex-start;
-}
-.smtiles {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .smedia .mdays {
   display: flex;
@@ -3158,9 +3166,6 @@ body[data-mode="pond"] .hero .fl {
 .smrow {
   align-items: center;
   flex-wrap: wrap;
-}
-.smrow .pinput {
-  flex: 1 0 7em;
 }
 .smlabel {
   font-weight: 800;

@@ -18,20 +18,16 @@ import {
 } from "../rules/diary";
 import { divKey } from "../rules/farm";
 import {
-  balance,
   clockBack,
-  credit,
   DAILY_MAX,
   DAY_MAX,
   dayFull,
   DAILY_MIN,
   DAILY_STEP,
   DEFAULT_PIN,
-  KEEP_DAYS,
   mediaOf,
   monday,
   WEEK_MAX,
-  redeem,
   setDaily,
   unblock,
   weekMinutes,
@@ -155,16 +151,69 @@ function heroPart() {
   return hero;
 }
 
-// The media time of the child: the minutes to redeem, the days of this week
-// and what 5 more minutes in the pond bring.
+function mediaWeek(t: number, details: boolean) {
+  const media = mediaOf(garden);
+  const current = monday(t);
+  const first = Object.keys(media.days).reduce(
+    (start, key) => Math.min(start, monday(Number(key))),
+    current,
+  );
+  let start = current;
+  const box = mk("div", "smweek");
+  const nav = mk("div", "smnav");
+  const prev = mk("button", "btn", "‹");
+  const next = mk("button", "btn", "›");
+  prev.setAttribute("aria-label", "Vorherige Woche");
+  next.setAttribute("aria-label", "Nächste Woche");
+  const label = mk("b");
+  nav.append(prev, label, next);
+  const content = mk("div", "smweek");
+  content.setAttribute("aria-live", "polite");
+  box.append(nav, content);
+
+  function show(mon: number) {
+    start = mon;
+    prev.disabled = start <= first;
+    next.disabled = start >= current;
+    label.textContent =
+      shortDate(start) +
+      " – " +
+      shortDate(start + 6) +
+      dateOf(start + 6).getUTCFullYear();
+    const end = Math.min(start + 6, t);
+    const total = mk("div", "smbig");
+    total.append(
+      mk("b", null, String(weekMinutes(media, end))),
+      mk("span", null, "von " + WEEK_MAX + " Min."),
+    );
+    content.replaceChildren(total);
+    if (details || start !== current) {
+      content.append(
+        mk("span", "shint", "Minuten im Teich · + verdiente Medienzeit"),
+        mediaDays(t, start),
+      );
+    } else {
+      content.append(weekFields(media, t));
+
+      const now = mk("div", "smlab");
+      now.append(
+        mk("span", null, "Heute im Teich"),
+        mk("b", null, minutes(media.days[t]?.ms || 0)),
+      );
+      content.append(now, mk("p", "smtip", todayText(media, t)));
+    }
+  }
+  prev.onclick = () => show(start - 7);
+  next.onclick = () => show(start + 7);
+  show(current);
+  return box;
+}
+
 function mediaPart() {
   const t = today();
   const media = mediaOf(garden);
   const part = mk("section", "spart smedia");
   part.append(mk("h3", null, "🎬 Medienzeit"));
-  const big = mk("div", "smbig");
-  big.append(mk("b", null, String(balance(media))), mk("span", null, "Min."));
-  part.append(big, mk("p", "ssub smcenter", "gespart, bis du sie einlöst"));
   if (clockBack(media, t)) {
     part.append(
       mk(
@@ -175,21 +224,8 @@ function mediaPart() {
     );
     return part;
   }
-  const week = mk("div", "smlab");
-  week.append(
-    mk("span", null, "Diese Woche"),
-    mk("b", null, weekMinutes(media, t) + " von " + WEEK_MAX + " Min."),
-  );
-  const now = mk("div", "smlab");
-  now.append(
-    mk("span", null, "Heute im Teich"),
-    mk("b", null, minutes(media.days[t]?.ms || 0)),
-  );
   part.append(
-    week,
-    weekFields(media, t),
-    now,
-    mk("p", "smtip", todayText(media, t)),
+    mediaWeek(t, false),
     mk(
       "p",
       "shint",
@@ -312,8 +348,7 @@ function parentPart() {
   return part;
 }
 
-// The parents adjust the balance and choose the daily practice. Each change needs the
-// PIN. The media time is on from the start, with DEFAULT_PIN.
+// Changes to the daily practice and clock require the parents’ PIN.
 function mediaParent() {
   const part = mk("section", "spart");
   part.append(mk("h3", null, "Medienzeit"));
@@ -336,21 +371,7 @@ function mediaParent() {
       renderStars();
     });
 
-  const tiles = mk("div", "stiles smtiles");
-  const tile = (label: string, value: string, note: string) => {
-    const el = mk("div", "stile");
-    el.append(mk("small", null, label), mk("b", null, value));
-    if (note) el.append(mk("span", null, note));
-    tiles.append(el);
-  };
-  tile("Guthaben", balance(media) + " Min.", "");
-  tile("Diese Woche", weekMinutes(media, t) + " Min.", "Medienzeit");
-  tile(
-    "Heute",
-    minutes(media.days[t]?.ms || 0),
-    "im Teich, Ziel: " + media.daily + " Min.",
-  );
-  part.append(tiles);
+  part.append(mediaWeek(t, true));
 
   if (clockBack(media, t)) {
     const fix = mk("button", "btn", "Uhr ist richtig, Sperre aufheben");
@@ -366,33 +387,6 @@ function mediaParent() {
       fix,
     );
   }
-
-  const spend = mk("div", "row smrow");
-  const amount = mk("input", "pinput");
-  amount.type = "number";
-  amount.inputMode = "numeric";
-  amount.min = "1";
-  amount.placeholder = "Minuten";
-  amount.setAttribute("aria-label", "Minuten");
-  const add = mk("button", "btn", "Einbuchen");
-  const take = mk("button", "btn", "Ausbuchen");
-  const update = () => {
-    const min = amount.valueAsNumber;
-    const valid = Number.isSafeInteger(min) && min > 0;
-    add.disabled = !valid || !Number.isSafeInteger(media.earned + min);
-    take.disabled = !valid || min > balance(media);
-    add.onclick = change(() => credit(media, min, t));
-    take.onclick = change(() => redeem(media, min, t));
-  };
-  amount.oninput = update;
-  update();
-  spend.append(amount, add, take);
-  const all = mk("button", "btn", "Alles");
-  all.disabled = balance(media) <= 0;
-  all.onclick = change(() => redeem(media, balance(media), t));
-  all.setAttribute("title", "Gesamtes Guthaben ausbuchen");
-  spend.append(all);
-  part.append(spend);
 
   const daily = mk("div", "row smrow");
   const less = mk("button", "btn", "−");
@@ -411,70 +405,6 @@ function mediaParent() {
   );
   part.append(daily);
 
-  // the minutes in the pond on each day of this week
-  const days = mk("div", "smdays");
-  const mon = monday(t);
-  for (let day = mon; day < mon + 7; day++) {
-    const cell = mk("div", "smday" + (day === t ? " now" : ""));
-    cell.append(
-      mk("small", null, weekday(day)),
-      mk("b", null, day > t ? "–" : minutes(media.days[day]?.ms || 0)),
-    );
-    // the minutes of media time that the day brought, so the parents see
-    // that the first minutes of a day bring the most
-    const brought = media.days[day]?.min || 0;
-    if (day <= t)
-      cell.append(
-        mk("span", "smgot", "+" + brought + (dayFull(media, day) ? " ✓" : "")),
-      );
-    cell.title =
-      longDate(day) +
-      ": " +
-      minutes(media.days[day]?.ms || 0) +
-      " im Teich, +" +
-      brought +
-      " Min. Medienzeit" +
-      (dayFull(media, day) ? ", der Tag ist voll" : "");
-    days.append(cell);
-  }
-  part.append(mk("p", "smlabel", "Im Teich diese Woche:"), days);
-
-  // the media time of the last weeks that the log still has
-  const weeks = [];
-  for (
-    let start = mon - 7;
-    start > t - KEEP_DAYS && weeks.length < 4;
-    start -= 7
-  ) {
-    if (!Object.keys(media.days).some((d) => +d >= start && +d < start + 7))
-      continue;
-    weeks.push(
-      "ab " + shortDate(start) + " " + weekMinutes(media, start + 6) + " Min.",
-    );
-  }
-  if (weeks.length)
-    part.append(
-      mk("p", "shint", "Medienzeit der letzten Wochen: " + weeks.join(" · ")),
-    );
-
-  if (media.spent.length)
-    part.append(
-      mk(
-        "p",
-        "shint",
-        "Buchungen: " +
-          media.spent
-            .slice(0, 5)
-            .map(
-              (s) =>
-                longDate(s.day) +
-                (s.min < 0 ? " +" : " −") +
-                Math.abs(s.min) +
-                " Min.",
-            )
-            .join(" · "),
-      ),
-    );
   const pin = mk("button", "btn", "PIN ändern");
   pin.onclick = () => withPin(() => choosePin(renderStars));
   part.append(
@@ -492,6 +422,37 @@ function mediaParent() {
     pin,
   );
   return part;
+}
+
+function mediaDays(t: number, mon: number) {
+  const media = mediaOf(garden);
+  const days = mk("div", "smdays");
+  for (let day = mon; day < mon + 7; day++) {
+    const cell = mk("div", "smday" + (day === t ? " now" : ""));
+    cell.append(
+      mk("small", null, weekday(day)),
+      mk(
+        "b",
+        null,
+        day > t ? "–" : minutes(media.days[day]?.ms || 0).replace(" Min.", ""),
+      ),
+    );
+    const brought = media.days[day]?.min || 0;
+    if (day <= t)
+      cell.append(
+        mk("span", "smgot", "+" + brought + (dayFull(media, day) ? " ✓" : "")),
+      );
+    cell.title =
+      longDate(day) +
+      ": " +
+      minutes(media.days[day]?.ms || 0) +
+      " im Teich, +" +
+      brought +
+      " Min. Medienzeit" +
+      (dayFull(media, day) ? ", der Tag ist voll" : "");
+    days.append(cell);
+  }
+  return days;
 }
 
 function weekTiles(t: number) {

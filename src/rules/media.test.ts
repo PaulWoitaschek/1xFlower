@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayOf, freshGarden } from "./garden";
 import {
-  balance,
   clockBack,
   DAILY,
   DAILY_MAX,
@@ -14,13 +13,10 @@ import {
   freshClock,
   freshMedia,
   IDLE_MS,
-  KEEP_DAYS,
-  KEEP_SPENT,
   mediaOf,
   monday,
   nextWord,
   practice,
-  redeem,
   setDaily,
   tick,
   toFull,
@@ -78,7 +74,6 @@ describe("the reckoning", () => {
       const m = freshMedia();
       week(m, days, minutes);
       expect(weekMinutes(m, MON + 6), days + " × " + minutes).toBe(media);
-      expect(balance(m)).toBe(media);
     }
   });
 
@@ -110,37 +105,35 @@ describe("the reckoning", () => {
     week(m, 7, 20);
     practice(m, 5 * MIN, MON + 7);
     expect(weekMinutes(m, MON + 7)).toBe(2);
-    expect(balance(m)).toBe(45 + 2);
+    expect(weekMinutes(m, MON + 6)).toBe(45);
   });
 });
 
 describe("practice", () => {
-  it("puts the gain into the balance at once", () => {
+  it("records the gain on the same day", () => {
     const m = freshMedia();
     expect(practice(m, 5 * MIN, MON)).toBe(2);
     expect(practice(m, 10 * MIN, MON)).toBe(4);
     expect(practice(m, 10 * MIN, MON)).toBe(3);
     expect(practice(m, 10 * MIN, MON)).toBe(0);
     expect(m.days[MON]).toEqual({ ms: 35 * MIN, min: 9 });
-    expect(balance(m)).toBe(9);
+    expect(weekMinutes(m, MON)).toBe(9);
   });
 
   it("keeps the minutes that a day brought before, and counts only what goes beyond", () => {
     // a day of the reckoning before, which brought more than DAY_MAX
     const m = freshMedia();
     m.days[MON] = { ms: 12 * MIN, min: 14 };
-    m.earned = 14;
     expect(dayFull(m, MON)).toBe(true);
     expect(practice(m, 5 * MIN, MON)).toBe(0);
     expect(m.days[MON].min).toBe(14);
     expect(practice(m, 5 * MIN, MON + 1)).toBe(2);
-    expect(balance(m)).toBe(16);
+    expect(weekMinutes(m, MON + 1)).toBe(16);
   });
 
   it("fills the week only up to WEEK_MAX", () => {
     const m = freshMedia();
     m.days[MON] = { min: 40 };
-    m.earned = 40;
     expect(dayCap(m, MON + 1)).toBe(5);
     expect(toFull(m, MON + 1)).toBe(12);
     expect(practice(m, 15 * MIN, MON + 1)).toBe(5);
@@ -159,12 +152,12 @@ describe("practice", () => {
     expect(practice(m, 5 * MIN, MON)).toBe(2);
   });
 
-  it("forgets old days, but keeps the minutes", () => {
+  it("keeps earlier weeks after a long break", () => {
     const m = freshMedia();
     practice(m, 5 * MIN, MON);
-    practice(m, 5 * MIN, MON + KEEP_DAYS);
-    expect(m.days[MON]).toBeUndefined();
-    expect(m.earned).toBe(4);
+    practice(m, 5 * MIN, MON + 70);
+    expect(weekMinutes(m, MON + 6)).toBe(2);
+    expect(weekMinutes(m, MON + 70)).toBe(2);
   });
 });
 
@@ -240,24 +233,6 @@ describe("the clock", () => {
   });
 });
 
-describe("redeem", () => {
-  it("takes at most the balance and keeps the last redemptions", () => {
-    const m = freshMedia();
-    m.earned = 20;
-    expect(redeem(m, 15, MON + 1)).toBe(15);
-    expect(redeem(m, 15, MON + 1)).toBe(5);
-    expect(redeem(m, 15, MON + 1)).toBe(0);
-    expect(balance(m)).toBe(0);
-    expect(m.spent).toEqual([
-      { day: MON + 1, min: 5 },
-      { day: MON + 1, min: 15 },
-    ]);
-    m.earned = 1000;
-    for (let i = 0; i < 40; i++) redeem(m, 1, MON + 2);
-    expect(m.spent).toHaveLength(KEEP_SPENT);
-  });
-});
-
 describe("setDaily", () => {
   it("keeps the daily practice in steps of five minutes in its range", () => {
     const m = freshMedia();
@@ -283,7 +258,8 @@ describe("mediaOf", () => {
     } as unknown as Media;
     const m = mediaOf(garden);
     expect(m.daily).toBe(DAILY);
-    expect(m).not.toHaveProperty("goal");
+    for (const key of ["goal", "earned", "used", "spent"])
+      expect(m).not.toHaveProperty(key);
     expect(weekMinutes(m, MON)).toBe(10);
   });
 });

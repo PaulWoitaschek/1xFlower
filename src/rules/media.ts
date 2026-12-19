@@ -9,9 +9,6 @@ import type { Garden } from "./garden";
 //   on the same day brings nothing more: the day is full.
 // - A week from Monday to Sunday brings at most WEEK_MAX minutes, so 5 days
 //   with the daily practice fill a week.
-//
-// The minutes go into the balance at once and stay until the parents redeem
-// them.
 
 /** the minutes that a week brings at most */
 export const WEEK_MAX = 45;
@@ -28,21 +25,10 @@ export const DAILY_STEP = 5;
 export const IDLE_MS = 20_000;
 /** a word counts at most this long */
 export const WORD_MS = 2 * 60_000;
-/** the days that the log keeps */
-export const KEEP_DAYS = 60;
-/** the balance changes by parents that the log keeps */
-export const KEEP_SPENT = 30;
-
 export interface MediaDay {
   /** the time of practice in the pond, in ms */
   ms?: number;
-  /** the minutes that went into the balance on this day */
-  min: number;
-}
-
-export interface Spent {
-  day: number;
-  /** Positive for redemptions as in older saves, negative for credits. */
+  /** the minutes that this day brought */
   min: number;
 }
 
@@ -50,12 +36,6 @@ export interface Media {
   /** the minutes of practice that bring DAY_MAX minutes */
   daily: number;
   days: Record<number, MediaDay>;
-  /** all minutes earned or credited */
-  earned: number;
-  /** all minutes redeemed */
-  used: number;
-  /** the last manual changes, the newest first */
-  spent: Spent[];
   /** the latest day of practice, so that a clock set back brings nothing */
   latest: number;
 }
@@ -63,9 +43,6 @@ export interface Media {
 export const freshMedia = (): Media => ({
   daily: DAILY,
   days: {},
-  earned: 0,
-  used: 0,
-  spent: [],
   latest: 0,
 });
 
@@ -74,12 +51,15 @@ export const freshMedia = (): Media => ({
 export function mediaOf(garden: Garden): Media {
   const media = (garden.media ||= freshMedia());
   if (typeof media.daily !== "number") setDaily(media, DAILY);
-  delete (media as { goal?: number }).goal;
+  // Older saves also tracked a running balance and manual transactions.
+  const legacy = media as Media &
+    Partial<Record<"goal" | "earned" | "used" | "spent", unknown>>;
+  delete legacy.goal;
+  delete legacy.earned;
+  delete legacy.used;
+  delete legacy.spent;
   return media;
 }
-
-/** the minutes that the child can still redeem */
-export const balance = (media: Media) => media.earned - media.used;
 
 /** the Monday of the week of a day, see dayOf: day 0 is a Thursday */
 export const monday = (day: number) => day - ((day + 3) % 7);
@@ -88,7 +68,7 @@ export const monday = (day: number) => day - ((day + 3) % 7);
 export const practiced = (media: Media, day: number) =>
   (media.days[day]?.ms || 0) / 60_000;
 
-/** the minutes that went into the balance in the week of `today`, until `today` */
+/** the minutes that were earned in the week of `today`, until `today` */
 export function weekMinutes(media: Media, today: number): number {
   let sum = 0;
   for (let day = monday(today); day <= today; day++)
@@ -130,9 +110,7 @@ export const dayFull = (media: Media, day: number) =>
 /** the clock of the device stood on a later day: until then nothing counts */
 export const clockBack = (media: Media, today: number) => today < media.latest;
 
-// Time of practice in the pond. The minutes that the day brings go into the
-// balance at once; returns them. A day keeps the minutes that it brought
-// before, also when they were more, so nothing counts twice.
+// Return only newly earned minutes, keeping previous awards even under older rules.
 export function practice(media: Media, ms: number, today: number): number {
   if (ms <= 0 || clockBack(media, today)) return 0;
   media.latest = today;
@@ -141,37 +119,7 @@ export function practice(media: Media, ms: number, today: number): number {
   const want = dayValue(practiced(media, today), media.daily);
   const gain = Math.min(Math.max(0, want - day.min), weekRoom(media, today));
   day.min += gain;
-  media.earned += gain;
-  for (const key of Object.keys(media.days)) {
-    if (+key <= today - KEEP_DAYS) delete media.days[+key];
-  }
   return gain;
-}
-
-function recordSpent(media: Media, min: number, day: number) {
-  media.spent.unshift({ day, min });
-  media.spent.length = Math.min(media.spent.length, KEEP_SPENT);
-}
-
-/** Manual credits leave daily and weekly practice rewards unchanged. */
-export function credit(media: Media, min: number, today: number) {
-  if (
-    min <= 0 ||
-    !Number.isSafeInteger(min) ||
-    !Number.isSafeInteger(media.earned + min)
-  )
-    return;
-  media.earned += min;
-  recordSpent(media, -min, today);
-}
-
-/** the parents redeem minutes, at most the balance; returns the minutes */
-export function redeem(media: Media, min: number, today: number): number {
-  const take = Math.min(Math.round(min), balance(media));
-  if (take <= 0) return 0;
-  media.used += take;
-  recordSpent(media, take, today);
-  return take;
 }
 
 export function setDaily(media: Media, daily: number) {

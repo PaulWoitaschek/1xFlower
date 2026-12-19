@@ -1,6 +1,5 @@
 import { dayOf } from "../rules/garden";
 import {
-  balance,
   clockBack,
   dayCap,
   dayFull,
@@ -25,7 +24,7 @@ import { haptic } from "./haptics";
 import { sfx } from "./sound";
 import { garden, save, store } from "./state";
 
-// The PIN of the parents. It starts the media time and protects the redeeming,
+// The PIN of the parents. It protects
 // the daily practice and the loading of a backup. The child chooses the words
 // of the pond alone: the time counts, not the words. After the PIN the parents
 // have some minutes without asking again.
@@ -215,9 +214,9 @@ const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 // its day until the daily practice, so the child sees why a long day stops
 // bringing minutes and a new day brings more.
 export function weekFields(media: Media, t: number): HTMLElement {
-  const box = mk("span", "mdays");
   const mon = monday(t);
-  box.setAttribute("aria-label", "Tage mit Übung in dieser Woche");
+  const box = mk("span", "mdays");
+  box.setAttribute("aria-label", "Tage mit Übung");
   DAYS.forEach((name, i) => {
     const day = mon + i;
     const level = fill(media, day);
@@ -240,7 +239,7 @@ export function weekFields(media: Media, t: number): HTMLElement {
 
 let stripKey = "";
 
-// The media time in the pond: the balance, the minutes and the days of this
+// The media time in the pond: the minutes and the days of this
 // week, and what today brings.
 export function renderStrip() {
   const strip = $("mstrip");
@@ -251,7 +250,6 @@ export function renderStrip() {
   const t = today();
   const hint = todayText(media, t);
   const key = [
-    balance(media),
     weekMinutes(media, t),
     t,
     hint,
@@ -259,19 +257,13 @@ export function renderStrip() {
   ].join("|");
   if (key === stripKey && strip.childElementCount) return;
   stripKey = key;
-  const total = mk("span", "mbal");
-  total.append("🎬 ", mk("b", null, String(balance(media))), " Min.");
-  total.title = "Gespart, bis du sie einlöst";
-  strip.replaceChildren(
-    total,
-    weekFields(media, t),
-    mk(
-      "span",
-      "mweek",
-      "Woche: " + weekMinutes(media, t) + " von " + WEEK_MAX + " Min.",
-    ),
-    mk("span", "mhint", hint),
+  const total = mk("span", "mweek");
+  total.append(
+    "🎬 Woche: ",
+    mk("b", null, String(weekMinutes(media, t))),
+    " von " + WEEK_MAX + " Min.",
   );
+  strip.replaceChildren(total, weekFields(media, t), mk("span", "mhint", hint));
 }
 
 // New minutes of media time: the strip shows them for a moment.

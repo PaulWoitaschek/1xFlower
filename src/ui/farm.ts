@@ -12,7 +12,6 @@ import { flowerSVG, varietyOf } from "../art/flowers";
 import {
   CHICK_MEALS,
   divKey,
-  divParts,
   EGG_WARMTH,
   farmOf,
   feedableBlooms,
@@ -100,31 +99,25 @@ export function renderFarm() {
   for (const key in patches) {
     const st = patchStage(farm, key);
     if (st === "l4") hay++;
-    const off = farm.rows.includes(divParts(key)[1]) ? "" : " off";
     const here = key === cur;
     const cls =
       "cell " +
       st +
-      off +
       (here ? " cur" : "") +
       (key === sess.bale ? " bloomed" : "");
     if (patches[key].className !== cls) patches[key].className = cls;
-    const dotCls = st + off + (!here ? "" : sess.grew ? " cur grew" : " cur");
+    const dotCls = st + (!here ? "" : sess.grew ? " cur grew" : " cur");
     if (dots[key].className !== dotCls) dots[key].className = dotCls;
   }
   let stacks = 0;
   for (let d = 1; d <= 10; d++) {
     const done = rowHay(farm, d);
     if (done) stacks++;
-    const off = farm.rows.includes(d) ? "" : " off";
     const cls =
-      "tree" +
-      (done ? " done" : "") +
-      (d === sess.newStack ? " new" : "") +
-      off;
+      "tree" + (done ? " done" : "") + (d === sess.newStack ? " new" : "");
     const stack = $("stack" + d);
     if (stack.className !== cls) stack.className = cls;
-    $("mstack" + d).className = "t" + (done ? " done" : "") + off;
+    $("mstack" + d).className = "t" + (done ? " done" : "");
   }
   const birds = farm.chickens.length;
   $("fCount").textContent =

@@ -10,9 +10,7 @@ Das Kind kann alle Aufgaben von 1 × 1 bis 10 × 10 sicher.
 - Jedes Beet ist eine Aufgabe, zum Beispiel 7 × 8.
 - Die Reihe ist die erste Zahl.
   Die Reihe 7 hat die Aufgaben 7 × 1 bis 7 × 10.
-- Der Garten fragt immer alle 10 Reihen.
-  Mit `?reihen` in der Adresse kommt die Wahl der Reihen zurück.
-  Das ist für die Tests gedacht.
+- Der Garten wählt die Aufgaben immer aus allen 10 Reihen.
 
 ## Eine Aufgabe
 

@@ -42,10 +42,9 @@ async function farmWith(
         facts,
         points: 0,
         best: 0,
-        rows: [7],
         deco: [],
         critters: [],
-        farm: { facts: {}, rows: [2], chickens: [chick], ...farm },
+        farm: { facts: {}, chickens: [chick], ...farm },
       },
     },
   };
@@ -70,7 +69,8 @@ test("the farm asks divisions, and a right answer grows the grass", async ({
   );
   const { dividend, divisor } = await divide(page);
 
-  expect([2, 5, 10]).toContain(divisor);
+  expect(divisor).toBeGreaterThanOrEqual(1);
+  expect(divisor).toBeLessThanOrEqual(10);
   await expect(page.locator("#fb")).toHaveClass(/good/);
   await expect(patch(page, dividend, divisor)).toHaveClass(/\bl1\b/);
   await expect(page.locator("#fCount")).toContainText("2 Heu in der Scheune");

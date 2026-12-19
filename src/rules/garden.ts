@@ -31,7 +31,6 @@ export interface Garden {
   facts: Record<string, Fact>;
   points: number;
   best: number;
-  rows: number[];
   deco: string[];
   critters: Critter[];
   /** the farm with the division, see farmOf */
@@ -53,7 +52,6 @@ export function freshGarden(): Garden {
     facts: {},
     points: 0,
     best: 0,
-    rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     deco: [],
     critters: [],
   };

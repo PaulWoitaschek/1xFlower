@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { dayOf } from "../src/rules/garden";
+import { allKeys, dayOf } from "../src/rules/garden";
 
 async function start(page: Page) {
   await page.goto("/");
@@ -86,8 +86,7 @@ test("a round ends in the summary and the garden stays after a reload", async ({
 test("the third bloom brings a gift", async ({ page }) => {
   const bloom = { lvl: 4, seen: 4, right: 4, wrong: 0, wilt: false };
   const bud = { ...bloom, lvl: 3, seen: 3, right: 3 };
-  const facts: Record<string, typeof bloom> = { "1x1": bloom, "1x2": bloom };
-  for (let b = 1; b <= 10; b++) facts[`3x${b}`] = bud;
+  const facts = { "1x1": bud, "1x2": bloom, "1x3": bloom };
   const store = {
     v: 2,
     sound: false,
@@ -96,13 +95,14 @@ test("the third bloom brings a gift", async ({ page }) => {
     active: "a",
     profiles: [{ id: "a", name: "Lena", flower: 3 }],
     data: {
-      a: { facts, points: 0, best: 0, rows: [3], deco: [], critters: [] },
+      a: { facts, points: 0, best: 0, deco: [], critters: [] },
     },
   };
   await page.addInitScript((saved) => {
+    Math.random = () => 0; // Pick the bud at 1 × 1.
     localStorage.setItem("einmaleins-garten-v2", saved);
   }, JSON.stringify(store));
-  await page.goto("/?reihen");
+  await start(page);
   await expect(page.locator("#fb")).toContainText(
     "Noch 1 Blüte bis zum Geschenk",
   );
@@ -132,11 +132,10 @@ test("the blooms next to a new bloom greet it and a new bee comes", async ({
 }) => {
   const bloom = { lvl: 4, seen: 4, right: 4, wrong: 0, wilt: false };
   const bud = { ...bloom, lvl: 3, seen: 3, right: 3 };
-  const facts: Record<string, typeof bloom> = {};
+  const facts: Record<string, typeof bloom> = { "1x1": bud };
   for (let b = 1; b <= 10; b++) {
-    facts[`4x${b}`] = bloom;
-    facts[`5x${b}`] = bud;
-    facts[`6x${b}`] = bloom;
+    facts[`2x${b}`] = bloom;
+    facts[`3x${b}`] = bloom;
   }
   const store = {
     v: 2,
@@ -146,19 +145,20 @@ test("the blooms next to a new bloom greet it and a new bee comes", async ({
     active: "a",
     profiles: [{ id: "a", name: "Lena", flower: 3 }],
     data: {
-      a: { facts, points: 0, best: 0, rows: [5], deco: [], critters: [] },
+      a: { facts, points: 0, best: 0, deco: [], critters: [] },
     },
   };
   await page.addInitScript((saved) => {
+    Math.random = () => 0; // Pick the bud at 1 × 1.
     localStorage.setItem("einmaleins-garten-v2", saved);
   }, JSON.stringify(store));
-  await page.goto("/?reihen");
+  await start(page);
   await expect(page.locator("#life .guest.bee")).toHaveCount(4);
 
   const { a, b } = await answer(page);
 
   await expect(gardenPlant(page, a, b)).toHaveClass(/bloomed/);
-  await expect(gardenPlant(page, a - 1, b)).toHaveClass(/hello/);
+  await expect(gardenPlant(page, a + 1, b + 1)).toHaveClass(/hello/);
   await expect(gardenPlant(page, a + 1, b)).toHaveClass(/hello/);
   await expect(page.locator("#life .guest.bee")).toHaveCount(5);
   await expect(page.locator(".flyer").first()).toBeAttached();
@@ -175,8 +175,7 @@ test("a bud that grew today blooms only on a later day", async ({ page }) => {
     wilt: false,
     grown: dayOf(today.getTime()),
   };
-  const facts: Record<string, typeof bud> = {};
-  for (let b = 1; b <= 10; b++) facts[`3x${b}`] = bud;
+  const facts = Object.fromEntries(allKeys().map((key) => [key, bud]));
   const store = {
     v: 2,
     sound: false,
@@ -185,15 +184,15 @@ test("a bud that grew today blooms only on a later day", async ({ page }) => {
     active: "a",
     profiles: [{ id: "a", name: "Lena", flower: 3 }],
     data: {
-      a: { facts, points: 0, best: 0, rows: [3], deco: [], critters: [] },
+      a: { facts, points: 0, best: 0, deco: [], critters: [] },
     },
   };
   await page.addInitScript((saved) => {
     localStorage.setItem("einmaleins-garten-v2", saved);
   }, JSON.stringify(store));
-  await page.goto("/?reihen");
+  await start(page);
   await expect(page.locator("#fb")).toContainText(
-    "In deinen Reihen wächst heute nichts mehr. Nimm im Garten eine Reihe dazu!",
+    "Morgen können 100 Blüten kommen!",
   );
   await expect(gardenPlant(page, 3, 1)).not.toHaveClass(/\brest\b/);
 
@@ -214,7 +213,7 @@ test("a bud that grew today blooms only on a later day", async ({ page }) => {
   await expect(gardenPlant(page, 3, 1)).not.toHaveClass(/\brest\b/);
 });
 
-test("the garden practices all rows and hides the choice of the rows", async ({
+test("old row choices and ?reihen cannot restrict either game", async ({
   page,
 }) => {
   const store = {
@@ -225,24 +224,33 @@ test("the garden practices all rows and hides the choice of the rows", async ({
     active: "a",
     profiles: [{ id: "a", name: "Lena", flower: 3 }],
     data: {
-      a: { facts: {}, points: 0, best: 0, rows: [3], deco: [], critters: [] },
+      a: {
+        facts: {},
+        points: 0,
+        best: 0,
+        rows: [3],
+        farm: { facts: {}, rows: [2, 5, 10], hay: 0, chickens: [], eggs: [] },
+      },
     },
   };
   await page.addInitScript((saved) => {
+    Math.random = () => 0; // Both games should be able to pick the first row.
     localStorage.setItem("einmaleins-garten-v2", saved);
   }, JSON.stringify(store));
-  await page.goto("/");
+  await page.goto("/?reihen");
 
-  await expect(page.locator("#rowPick")).toBeHidden();
-  await expect(page.locator("#grid .cell.off")).toHaveCount(0);
-  await expect(page.locator("#grid .tree.off")).toHaveCount(0);
+  await expect(page.locator("#rowPick, #rows, #frows")).toHaveCount(0);
+  await expect(page.locator("#qa")).toHaveText("1");
+  await expect(page.locator("#grid .off, #map .off")).toHaveCount(0);
+  await page.locator("#modeFarm").click();
+  await expect(page.locator("#qb")).toHaveText("1");
+  await expect(page.locator("#fgrid .off, #fmap .off")).toHaveCount(0);
 });
 
 test("the summary tells what can come tomorrow", async ({ page }) => {
   await page.clock.install();
   const plant = { lvl: 2, seen: 2, right: 2, wrong: 0, wilt: false, grown: 0 };
-  const facts: Record<string, typeof plant> = {};
-  for (let b = 1; b <= 10; b++) facts[`3x${b}`] = plant;
+  const facts = Object.fromEntries(allKeys().map((key) => [key, plant]));
   const store = {
     v: 2,
     sound: false,
@@ -251,13 +259,13 @@ test("the summary tells what can come tomorrow", async ({ page }) => {
     active: "a",
     profiles: [{ id: "a", name: "Lena", flower: 3 }],
     data: {
-      a: { facts, points: 0, best: 0, rows: [3], deco: [], critters: [] },
+      a: { facts, points: 0, best: 0, deco: [], critters: [] },
     },
   };
   await page.addInitScript((saved) => {
     localStorage.setItem("einmaleins-garten-v2", saved);
   }, JSON.stringify(store));
-  await page.goto("/?reihen");
+  await start(page);
 
   for (let task = 1; task <= 20; task++) {
     await expect(page.locator("#roundText")).toHaveText(
@@ -302,7 +310,7 @@ test("thirsty blooms get a short watering round", async ({ page }) => {
     gap: 0,
   };
   const facts: Record<string, typeof bloom> = {};
-  for (let b = 1; b <= 4; b++) facts[`3x${b}`] = bloom;
+  for (const key of ["1x1", "3x2", "7x8", "10x10"]) facts[key] = bloom;
   facts["3x5"] = { ...bloom, watered: today };
   const store = {
     v: 2,
@@ -312,7 +320,7 @@ test("thirsty blooms get a short watering round", async ({ page }) => {
     active: "a",
     profiles: [{ id: "a", name: "Lena", flower: 3 }],
     data: {
-      a: { facts, points: 0, best: 0, rows: [3], deco: [], critters: [] },
+      a: { facts, points: 0, best: 0, deco: [], critters: [] },
     },
   };
   await page.addInitScript((saved) => {

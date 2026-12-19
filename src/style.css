@@ -561,9 +561,6 @@ button:focus-visible {
     transparent 68%
   );
 }
-.cell.off {
-  opacity: 0.3;
-}
 /* a new bloom glows, and the blooms next to it hop to greet it */
 .cell.bloomed::after {
   content: "";
@@ -640,12 +637,6 @@ button:focus-visible {
 }
 .tree.new svg {
   animation: treepop 1.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.tree.off svg {
-  opacity: 0.08;
-}
-.tree.done.off svg {
-  opacity: 0.3;
 }
 @keyframes treepop {
   0% {
@@ -1339,9 +1330,6 @@ button:focus-visible {
 .map .t.done::before {
   opacity: 1;
 }
-.map .off {
-  opacity: 0.3;
-}
 .map .cur {
   box-shadow: 0 0 0 2px var(--sun);
   animation: mcur 0.9s ease-in-out infinite alternate;
@@ -1389,9 +1377,6 @@ button:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
-}
-.rowpick {
-  display: contents;
 }
 .chips {
   display: flex;

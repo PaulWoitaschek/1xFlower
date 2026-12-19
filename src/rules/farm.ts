@@ -32,8 +32,6 @@ export interface Chicken {
 
 export interface Farm {
   facts: Record<string, Fact>;
-  /** the divisors to practice */
-  rows: number[];
   /** hay bales in the barn */
   hay: number;
   /** the eggs in the nest, the first one is warmed */
@@ -55,8 +53,6 @@ export const FLOCK_MAX = 12;
 export const CHICKEN_COLORS = 5;
 /** the hay in the barn of a new farm, so that the first chick can eat soon */
 export const START_HAY = 2;
-/** the first rows of the division in school */
-export const FARM_ROWS = [2, 5, 10];
 
 // The task dividend : divisor = quotient, as in "56:8".
 export const divKey = (divisor: number, quotient: number) =>
@@ -75,7 +71,6 @@ export const quotientOf = (key: string) => {
 export function freshFarm(): Farm {
   return {
     facts: {},
-    rows: [...FARM_ROWS],
     hay: START_HAY,
     eggs: [{ id: uid(), warmth: 0 }],
     chickens: [],
@@ -88,16 +83,12 @@ export function farmOf(garden: Garden): Farm {
 }
 
 // The divisor is the row, the quotient the column.
-export function farmPool(rows: number[]): string[] {
+export function allPatches(): string[] {
   const keys = [];
-  for (const divisor of rows) {
+  for (let divisor = 1; divisor <= 10; divisor++) {
     for (let q = 1; q <= 10; q++) keys.push(divKey(divisor, q));
   }
   return keys;
-}
-
-export function allPatches(): string[] {
-  return farmPool([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 }
 
 export function patchStage(farm: Farm, key: string): Stage {
@@ -112,7 +103,10 @@ export function hayPatches(farm: Farm): number {
 }
 
 export function rowHay(farm: Farm, divisor: number): boolean {
-  return farmPool([divisor]).every((key) => patchStage(farm, key) === "l4");
+  for (let q = 1; q <= 10; q++) {
+    if (patchStage(farm, divKey(divisor, q)) !== "l4") return false;
+  }
+  return true;
 }
 
 // Grass that grows comes more often than new patches, so that the first hay comes soon.
@@ -124,7 +118,7 @@ export function farmWeight(fact: Fact | undefined): number {
 
 export function pickFarm(farm: Farm, queue: Queue, random = Math.random) {
   return pickWeighted(
-    farmPool(farm.rows),
+    allPatches(),
     queue,
     (key) => farmWeight(farm.facts[key]),
     random,

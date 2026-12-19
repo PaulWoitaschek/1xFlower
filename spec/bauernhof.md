@@ -10,8 +10,7 @@ Zum Beispiel 56 : 8 = 7.
 - Jede Aufgabe ist ein Stück Wiese.
 - Die Reihe ist die Zahl, durch die man teilt.
   Die Reihe 8 hat die Aufgaben 8 : 8 bis 80 : 8.
-- Am Anfang übt das Kind die Reihen 2, 5 und 10, wie in der Schule.
-  Weitere Reihen kann es dazunehmen.
+- Der Bauernhof wählt die Aufgaben immer aus allen 10 Reihen.
 
 ## Eine Aufgabe
 

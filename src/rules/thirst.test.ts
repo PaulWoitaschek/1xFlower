@@ -55,10 +55,9 @@ describe("thirsty", () => {
 });
 
 describe("thirstyKeys", () => {
-  it("has only blooms of the practiced rows", () => {
-    const garden = blooms("3x4", "7x8");
-    garden.rows = [7];
-    expect(thirstyKeys(garden, DAY + 1)).toEqual(["7x8"]);
+  it("counts thirsty blooms across the whole garden", () => {
+    const garden = blooms("1x1", "7x8", "10x10");
+    expect(thirstyKeys(garden, DAY + 1)).toEqual(["1x1", "7x8", "10x10"]);
     expect(thirstyKeys(garden, DAY)).toEqual([]);
   });
 });

@@ -110,8 +110,7 @@ Damit das Kind nichts vergisst, bekommen Blüten Durst.
   mit bis zu 10 durstigen Blüten.
   Bei weniger durstigen Blüten fragt die normale Runde sie zuerst.
 - Im Teich und auf der Obstwiese kommen durstige Blüten öfter dran.
-- Nur die Reihen, die das Kind gerade übt, bekommen Durst.
-  Im Garten sind das immer alle Reihen.
+- Im Garten zählen für den Durst und die Gießrunde alle 10 Reihen.
 
 ## Ton, Musik, Vibration, Vollbild
 

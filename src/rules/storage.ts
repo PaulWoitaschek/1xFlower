@@ -31,6 +31,9 @@ const OLD_KEY = "einmaleins-garten-v1";
 // Plants saved before the rest days existed may grow on the next answer.
 // Blooms saved before the thirst existed start it today.
 export function upgrade(garden: Garden, today = dayOf(Date.now())): Garden {
+  // Discard the row filters of older saves, including imported backups.
+  if ("rows" in garden) delete garden.rows;
+  if (garden.farm && "rows" in garden.farm) delete garden.farm.rows;
   garden.deco = garden.deco || [];
   garden.critters = garden.critters || [];
   for (const fact of Object.values(garden.facts)) fact.grown ??= 0;
@@ -87,7 +90,6 @@ export function loadStore(storage: Pick<Storage, "getItem">): Store {
         facts: old.facts,
         points: old.points || 0,
         best: old.best || 0,
-        rows: old.rows || freshGarden().rows,
       };
       store.active = id;
       if (old.sound === false) store.sound = store.music = false;

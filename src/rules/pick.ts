@@ -1,4 +1,4 @@
-import { canGrow, keyOf, type Fact, type Garden } from "./garden";
+import { allKeys, canGrow, type Fact, type Garden } from "./garden";
 
 export interface Comeback {
   key: string;
@@ -13,14 +13,6 @@ export interface Queue {
   water: string[];
 }
 
-export function pool(rows: number[]): string[] {
-  const keys = [];
-  for (const a of rows) {
-    for (let b = 1; b <= 10; b++) keys.push(keyOf(a, b));
-  }
-  return keys;
-}
-
 // Errors come back often. Mastered facts and plants that can not grow today come rarely.
 export function weight(fact: Fact | undefined, today: number): number {
   if (!fact || !fact.seen) return 2.5;
@@ -29,9 +21,9 @@ export function weight(fact: Fact | undefined, today: number): number {
   return [7, 5, 3, 1.4][fact.lvl];
 }
 
-// No plant of the practiced rows can grow today: each one rests or blooms.
+// Each plant in the garden rests or blooms.
 export function nothingGrows(garden: Garden, today: number): boolean {
-  return pool(garden.rows).every((key) => {
+  return allKeys().every((key) => {
     const fact = garden.facts[key];
     return !!fact && fact.seen > 0 && !canGrow(fact, today);
   });
@@ -43,13 +35,12 @@ export function pickNext(
   today: number,
   random = Math.random,
 ): string {
-  const keys = pool(garden.rows);
   while (queue.water.length) {
     const key = queue.water.shift()!;
-    if (keys.includes(key) && key !== queue.last) return key;
+    if (key !== queue.last) return key;
   }
   return pickWeighted(
-    keys,
+    allKeys(),
     queue,
     (key) => weight(garden.facts[key], today),
     random,

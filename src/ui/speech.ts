@@ -8,10 +8,8 @@ import {
 } from "../rules/clips";
 import { context, hushMusic, voiceOut } from "./sound";
 
-// The voice reads the words. The fixed texts have a recording of a voice of
-// ElevenLabs, so each device hears the same voice. The voice of the browser
-// reads the own words. It differs from device to device, and some browsers
-// have no German voice at all.
+// Recorded sentences sound the same on every device. The browser reads
+// school words and tips without a recording if it has a suitable voice.
 
 export type { Lang };
 

@@ -1,3 +1,5 @@
+import * as extra from "./lists/sentenceWords";
+
 // The words of the pond. The pond practices the spelling with the four
 // strategies of FRESCH: to swing the syllables, to lengthen the word, to
 // derive it from a related word, and to remember it.
@@ -191,6 +193,10 @@ const VERLAENGERN: Row[] = [
   ["A-ben(d)", 1, "", "Am Abend wird es dunkel.", V("A-ben-de")],
   ["Freun(d)", 1, "", "Mein Freund kommt mit.", V("Freun-de")],
   ["run(d)", 1, "", "Der Ball ist rund.", V("run-de")],
+  ["wei(t)", 1, "", "Der Weg ist weit.", V("wei-te")],
+  ["Bro(t)", 1, "🍞", "Der Bäcker verkauft Brot.", V("Bro-te")],
+  ["star(k)", 1, "", "Der Bär ist stark.", V("star-ke")],
+  ["Ty(p)", 1, "", "Der Typ mit dem Hut winkt.", V("Ty-pen")],
   ["Ber(g)", 1, "⛰️", "Der Berg ist hoch.", V("Ber-ge")],
   ["Zwer(g)", 1, "", "Der Zwerg trägt eine Mütze.", V("Zwer-ge")],
   ["Ta(g)", 1, "", "Der Tag ist schön.", V("Ta-ge")],
@@ -526,18 +532,67 @@ const MERKEN: Row[] = [
   ["In-for-ma-(ti)on", 3, "", "Ich brauche noch eine Information.", M(TION)],
 ];
 
-export const WORDS: Word[] = [
+export const SENTENCE_SOURCES: Word[] = [
   ...words("schwingen", SCHWINGEN),
   ...words("verlaengern", VERLAENGERN),
   ...words("ableiten", ABLEITEN),
   ...words("merken", MERKEN),
 ];
 
+// Index the recorded sentences once. A gap must not leave the answer
+// visible elsewhere, including at the beginning with a capital letter.
+const contexts = new Map(
+  SENTENCE_SOURCES.map((word) => [word.text, [word.sentence!]]),
+);
+for (const { sentence } of SENTENCE_SOURCES) {
+  if (!sentence) continue;
+  const tokens = sentence.match(/\p{L}+/gu) ?? [];
+  for (const token of tokens) {
+    if (
+      tokens.filter((t) => t.toLowerCase() === token.toLowerCase()).length !== 1
+    )
+      continue;
+    const choices = contexts.get(token);
+    if (!choices) contexts.set(token, [sentence]);
+    else if (!choices.includes(sentence)) choices.push(sentence);
+  }
+}
+
+function fromSentences(strategy: Strategy, entries: extra.Entry[]): Word[] {
+  return words(
+    strategy,
+    entries.map(([marked, level, help]): Row => {
+      const { text } = parseMarked(marked);
+      const sentence = contexts.get(text)?.[0];
+      if (!sentence) throw new Error("Missing sentence for " + text);
+      return [marked, level, "", sentence, [strategy, help]];
+    }),
+  );
+}
+
+export const WORDS = [
+  ...SENTENCE_SOURCES,
+  ...fromSentences("schwingen", extra.swing),
+  ...fromSentences("verlaengern", extra.lengthen),
+  ...fromSentences("ableiten", extra.derive),
+  ...fromSentences("merken", extra.remember),
+];
 const BY_TEXT = new Map(WORDS.map((word) => [word.text, word]));
-
 export const builtIn = (text: string) => BY_TEXT.get(text);
-
 const LETTER = "\\p{L}";
+
+export function taskSentence(
+  word: Word,
+  seen: number,
+  previous?: string,
+): string | undefined {
+  if (!word.sentence) return;
+  const choices = contexts.get(word.text) ?? [word.sentence];
+  const index = seen % choices.length;
+  return choices[index] === previous
+    ? choices[(index + 1) % choices.length]
+    : choices[index];
+}
 
 // The sentence of a word with a gap in the place of the word.
 export function gap(word: Word): string {

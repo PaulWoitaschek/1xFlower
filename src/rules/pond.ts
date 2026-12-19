@@ -7,8 +7,10 @@ import {
   builtIn,
   ownWord,
   STRATEGIES,
+  taskSentence,
   WORDS,
   type Strategy,
+  type Spot,
   type Word,
 } from "./words";
 
@@ -17,8 +19,19 @@ import {
 // a later day, as in the garden. After an error the child gets a tip with a
 // strategy and a second try.
 
+export const FOCUS = {
+  dt: "d/t",
+  bp: "b/p",
+  gk: "g/k",
+  double: "Doppelkonsonanten",
+} as const;
+export type Focus = keyof typeof FOCUS;
+
 export interface Pond {
+  focus?: Focus;
   facts: Record<string, Fact>;
+  /** Extra practice still needed for each spelling pattern in this profile. */
+  practice?: Record<string, number>;
   levels: number[];
   strategies: Strategy[];
   /** the words from school, with hyphens between the syllables if the child gave them */
@@ -50,6 +63,13 @@ export function pondOf(garden: Garden): Pond {
 // The words that the pond asks: the words from school and the words of the
 // chosen levels and strategies. The pond is never empty.
 export function pondWords(pond: Pond): Word[] {
+  const words = availableWords(pond);
+  if (!pond.focus) return words;
+  const focused = words.filter((word) => patterns(word).includes(pond.focus!));
+  return focused.length ? focused : words;
+}
+
+function availableWords(pond: Pond): Word[] {
   const own = pond.own.map(ownWord);
   if (pond.onlyOwn && own.length) return own;
   const texts = new Set(own.map((word) => word.text));
@@ -91,16 +111,72 @@ export function wordWeight(fact: Fact | undefined, today: number): number {
   return [7, 5, 3, 1.4][fact.lvl];
 }
 
+function pattern(word: Word, spot: Spot): string {
+  const letters = word.text.slice(spot.at, spot.at + spot.len).toLowerCase();
+  if (spot.strategy === "verlaengern") {
+    for (const pair of ["dt", "bp", "gk"])
+      if (letters.length === 1 && pair.includes(letters)) return pair;
+    if (/^(.)\1$/.test(letters)) return "double";
+  }
+  return spot.strategy + ":" + letters;
+}
+
+export function patterns(word: Word): string[] {
+  return [...new Set(word.spots.map((spot) => pattern(word, spot)))];
+}
+
+// Count only the unaided attempt. A mistake elsewhere in the word (including
+// capitalization) says nothing about the marked spelling.
+function practice(pond: Pond, word: Word, verdict: Verdict) {
+  if (verdict.right) {
+    if (!pond.practice) return;
+    for (const key of patterns(word)) {
+      if (pond.practice[key] && --pond.practice[key] === 0)
+        delete pond.practice[key];
+    }
+  } else if (verdict.tip !== "gross" && verdict.tip !== "klein") {
+    const missed = word.spots.filter((spot) =>
+      verdict.wrong.some((i) => i >= spot.at && i < spot.at + spot.len),
+    );
+    for (const key of new Set(missed.map((spot) => pattern(word, spot)))) {
+      const needs = (pond.practice ??= {});
+      needs[key] = Math.min(4, (needs[key] ?? 0) + 2);
+    }
+  }
+}
+
 export function pickPond(
   pond: Pond,
-  queue: Queue,
+  queue: Queue & { sentence?: string },
   today: number,
   random = Math.random,
 ): string {
+  let words = pondWords(pond);
+  if (queue.last && queue.sentence) {
+    const different = words.filter(
+      (word) =>
+        word.text !== queue.last &&
+        taskSentence(word, pond.facts[word.text]?.seen ?? 0, queue.sentence) !==
+          queue.sentence,
+    );
+    if (different.length) words = different;
+  }
+  const weights = new Map(
+    words.map((word) => {
+      const need = Math.max(
+        0,
+        ...patterns(word).map((key) => pond.practice?.[key] ?? 0),
+      );
+      return [
+        word.text,
+        wordWeight(pond.facts[word.text], today) * (1 + need),
+      ] as const;
+    }),
+  );
   return pickWeighted(
-    pondWords(pond).map((word) => word.text),
+    [...weights.keys()],
     queue,
-    (key) => wordWeight(pond.facts[key], today),
+    (key) => weights.get(key)!,
     random,
   );
 }
@@ -125,7 +201,7 @@ export interface PondWrong {
 }
 
 // The first try of a word. A right word lets the lily grow. A wrong word
-// changes nothing yet: the child gets a tip and a second try.
+// leaves the lily unchanged until the second try.
 export function tryWord(
   garden: Garden,
   play: Play,
@@ -133,8 +209,10 @@ export function tryWord(
   typed: string,
   today: number,
 ): PondRight | PondWrong {
-  const fact = see(pondOf(garden).facts, play, word.text);
+  const pond = pondOf(garden);
+  const fact = see(pond.facts, play, word.text);
   const verdict = check(word, typed);
+  practice(pond, word, verdict);
   if (!verdict.right) return { right: false, verdict };
   return grow(garden, play, fact, today);
 }

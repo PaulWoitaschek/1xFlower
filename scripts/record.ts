@@ -93,7 +93,9 @@ async function ask(job: Job, key: string): Promise<Answer> {
         headers: { "xi-api-key": key, "Content-Type": "application/json" },
         // the language keeps a word as "Kind" or "Hand" German
         body: JSON.stringify({
-          text: job.swing ? SWING_NOTE + job.text : job.text,
+          text: job.swing
+            ? SWING_NOTE + job.text
+            : clips.spokenText(job.lang, job.text),
           model_id: model,
           language_code: job.lang,
         }),

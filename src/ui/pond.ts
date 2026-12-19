@@ -1,7 +1,10 @@
 import { frogSVG, LILY_COLORS, lilyColor, lilySVG } from "../art/pond";
 import {
+  FOCUS,
+  type Focus,
   lilyStage,
   openLilies,
+  patterns,
   pondOf,
   pondWords,
   RESIDENTS,
@@ -11,6 +14,7 @@ import {
 import type { Verdict } from "../rules/spell";
 import {
   gap,
+  taskSentence,
   LEVELS,
   parseOwn,
   STRATEGIES,
@@ -20,6 +24,7 @@ import {
 } from "../rules/words";
 import {
   buildOwn,
+  chip,
   chips,
   esc,
   letters,
@@ -34,7 +39,7 @@ import { $, mk, reduce } from "./dom";
 import { flyDot } from "./garden";
 import { sfx } from "./sound";
 import { hush, say, saySwing } from "./speech";
-import { garden, sess, store } from "./state";
+import { garden, save, sess, store } from "./state";
 
 export const WATER = "#5DB7E8";
 /** the time a word to remember shows before the child writes it */
@@ -97,6 +102,7 @@ function pool(pond: Pond): Word[] {
     store.active,
     pond.levels,
     pond.strategies,
+    pond.focus,
     pond.own,
     pond.onlyOwn,
   ]);
@@ -113,6 +119,38 @@ export function inPond(text: string): boolean {
 
 let showOwn: () => void = () => {};
 
+function showFocus() {
+  const pond = pondOf(garden);
+  const all = pondWords({ ...pond, focus: undefined });
+  const box = $("pfocus");
+  box.replaceChildren();
+  for (const key of [undefined, ...(Object.keys(FOCUS) as Focus[])]) {
+    const button = chip(key ? FOCUS[key] : "Automatisch", pond.focus === key);
+    button.disabled =
+      !!key && !all.some((word) => patterns(word).includes(key));
+    button.onclick = () => {
+      pond.focus = key;
+      save();
+      showFocus();
+      hooks.changed();
+    };
+    box.appendChild(button);
+  }
+}
+
+function settingsChanged() {
+  const pond = pondOf(garden);
+  if (
+    pond.focus &&
+    !pondWords(pond).some((word) => patterns(word).includes(pond.focus!))
+  ) {
+    delete pond.focus;
+    save();
+  }
+  showFocus();
+  hooks.changed();
+}
+
 // The chips and the words from school of the active profile.
 export function buildPondSettings() {
   const pond = () => pondOf(garden);
@@ -123,7 +161,7 @@ export function buildPondSettings() {
     (level) => LEVEL_NAMES[level],
     () => pond().levels,
     (next) => (pond().levels = next),
-    () => hooks.changed(),
+    settingsChanged,
   );
   chips(
     $("pstrategies"),
@@ -132,10 +170,11 @@ export function buildPondSettings() {
     (strategy) => STRATEGY_NAMES[strategy],
     () => pond().strategies,
     (next) => (pond().strategies = next),
-    () => hooks.changed(),
+    settingsChanged,
     (strategy) => SIGNS[strategy],
   );
   showOwn();
+  showFocus();
 }
 
 export function buildPond(h: Hooks) {
@@ -155,7 +194,7 @@ export function buildPond(h: Hooks) {
       n
         ? n + (n === 1 ? " Lernwort" : " Lernwörter") + " im Teich."
         : "Keine Lernwörter im Teich.",
-    () => hooks.changed(),
+    settingsChanged,
   );
   buildPondSettings();
 }
@@ -171,14 +210,20 @@ export function quietPond() {
 
 const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms));
 
-// The voice reads the word, its sentence, and the word again.
+// Keep the same gap and audio through hints, replays and retries.
+export function newPondTask() {
+  const pond = pondOf(garden);
+  const word = wordOf(pond, sess.cur);
+  sess.sentence = taskSentence(
+    word,
+    pond.facts[word.text]?.seen ?? 0,
+    sess.last ? sess.sentence : undefined,
+  );
+}
+
 export function speakTask() {
   const word = wordOf(pondOf(garden), sess.cur);
-  say(
-    word.sentence
-      ? [word.text, word.sentence, word.text]
-      : [word.text, word.text],
-  );
+  say(sess.sentence ? [sess.sentence] : [word.text, word.text]);
   const cue = $("cue");
   cue.classList.remove("heard");
   void cue.offsetWidth;
@@ -245,9 +290,7 @@ export function tipHtml(word: Word, verdict: Verdict): string {
   );
 }
 
-// The frog hops from syllable to syllable, and the voice says each one. An
-// own word has no such recording: the frog hops in a steady beat, and the
-// child speaks the syllables.
+// The frog follows each recorded syllable or keeps a steady beat for school words.
 async function swing(word: Word) {
   const box = document.getElementById("swing");
   if (!box) return;
@@ -321,7 +364,8 @@ export function renderPondTask() {
     $("cueText").removeAttribute("lang");
     $("cuePic").textContent = word.pic || "";
     $("cuePic").hidden = !word.pic;
-    $("cueText").textContent = gap(word) || "Hör genau hin!";
+    $("cueText").textContent =
+      gap({ ...word, sentence: sess.sentence }) || "Hör genau hin!";
   }
   const text = sess.flash ? word.text : sess.input;
   showTyped(

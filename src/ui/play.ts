@@ -84,6 +84,7 @@ import {
   flyToPondMap,
   inPond,
   quietPond,
+  newPondTask,
   renderPond,
   renderPondTask,
   runTip,
@@ -202,7 +203,11 @@ function pondHint() {
   if (thirsty(fact, today()))
     return sub("Dieses Wort kennst du schon. Weißt du es noch?");
   if (!Object.values(pond.facts).some((f) => f.seen))
-    return sub("Tippe auf 🔊 und hör dir das Wort an. Dann schreib es.");
+    return sub(
+      sess.sentence
+        ? "Hör dir den Satz an und schreib das fehlende Wort."
+        : "Tippe auf 🔊 und hör dir das Wort an. Dann schreib es.",
+    );
   const { resident, need } = nextResident(openLilies(pond));
   if (resident)
     return sub(
@@ -299,6 +304,7 @@ function newTask() {
   sess.newStack = null;
   sess.hatched = null;
   if (orchardMode()) newOrchardTask();
+  if (pondMode()) newPondTask();
   setFb("", hint());
   endRainbow();
   render();

@@ -3159,6 +3159,9 @@ body[data-mode="pond"] .hero .fl {
   align-items: center;
   flex-wrap: wrap;
 }
+.smrow .pinput {
+  flex: 1 0 7em;
+}
 .smlabel {
   font-weight: 800;
   min-width: 6.5em;

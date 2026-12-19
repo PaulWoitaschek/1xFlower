@@ -20,6 +20,7 @@ import { divKey } from "../rules/farm";
 import {
   balance,
   clockBack,
+  credit,
   DAILY_MAX,
   DAY_MAX,
   dayFull,
@@ -311,7 +312,7 @@ function parentPart() {
   return part;
 }
 
-// The parents redeem the minutes and choose the daily practice. Each change needs the
+// The parents adjust the balance and choose the daily practice. Each change needs the
 // PIN. The media time is on from the start, with DEFAULT_PIN.
 function mediaParent() {
   const part = mk("section", "spart");
@@ -367,16 +368,29 @@ function mediaParent() {
   }
 
   const spend = mk("div", "row smrow");
-  spend.append(mk("span", "smlabel", "Einlösen:"));
-  for (const min of [5, 10, 15]) {
-    const button = mk("button", "btn", min + " Min.");
-    button.disabled = balance(media) < min;
-    button.onclick = change(() => redeem(media, min, t));
-    spend.append(button);
-  }
+  const amount = mk("input", "pinput");
+  amount.type = "number";
+  amount.inputMode = "numeric";
+  amount.min = "1";
+  amount.placeholder = "Minuten";
+  amount.setAttribute("aria-label", "Minuten");
+  const add = mk("button", "btn", "Einbuchen");
+  const take = mk("button", "btn", "Ausbuchen");
+  const update = () => {
+    const min = amount.valueAsNumber;
+    const valid = Number.isSafeInteger(min) && min > 0;
+    add.disabled = !valid || !Number.isSafeInteger(media.earned + min);
+    take.disabled = !valid || min > balance(media);
+    add.onclick = change(() => credit(media, min, t));
+    take.onclick = change(() => redeem(media, min, t));
+  };
+  amount.oninput = update;
+  update();
+  spend.append(amount, add, take);
   const all = mk("button", "btn", "Alles");
   all.disabled = balance(media) <= 0;
   all.onclick = change(() => redeem(media, balance(media), t));
+  all.setAttribute("title", "Gesamtes Guthaben ausbuchen");
   spend.append(all);
   part.append(spend);
 
@@ -448,10 +462,16 @@ function mediaParent() {
       mk(
         "p",
         "shint",
-        "Eingelöst: " +
+        "Buchungen: " +
           media.spent
             .slice(0, 5)
-            .map((s) => longDate(s.day) + " " + s.min + " Min.")
+            .map(
+              (s) =>
+                longDate(s.day) +
+                (s.min < 0 ? " +" : " −") +
+                Math.abs(s.min) +
+                " Min.",
+            )
             .join(" · "),
       ),
     );

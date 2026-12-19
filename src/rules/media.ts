@@ -30,7 +30,7 @@ export const IDLE_MS = 20_000;
 export const WORD_MS = 2 * 60_000;
 /** the days that the log keeps */
 export const KEEP_DAYS = 60;
-/** the redemptions that the log keeps */
+/** the balance changes by parents that the log keeps */
 export const KEEP_SPENT = 30;
 
 export interface MediaDay {
@@ -42,6 +42,7 @@ export interface MediaDay {
 
 export interface Spent {
   day: number;
+  /** Positive for redemptions as in older saves, negative for credits. */
   min: number;
 }
 
@@ -49,11 +50,11 @@ export interface Media {
   /** the minutes of practice that bring DAY_MAX minutes */
   daily: number;
   days: Record<number, MediaDay>;
-  /** all minutes earned */
+  /** all minutes earned or credited */
   earned: number;
   /** all minutes redeemed */
   used: number;
-  /** the last redemptions, the newest first */
+  /** the last manual changes, the newest first */
   spent: Spent[];
   /** the latest day of practice, so that a clock set back brings nothing */
   latest: number;
@@ -147,13 +148,29 @@ export function practice(media: Media, ms: number, today: number): number {
   return gain;
 }
 
+function recordSpent(media: Media, min: number, day: number) {
+  media.spent.unshift({ day, min });
+  media.spent.length = Math.min(media.spent.length, KEEP_SPENT);
+}
+
+/** Manual credits leave daily and weekly practice rewards unchanged. */
+export function credit(media: Media, min: number, today: number) {
+  if (
+    min <= 0 ||
+    !Number.isSafeInteger(min) ||
+    !Number.isSafeInteger(media.earned + min)
+  )
+    return;
+  media.earned += min;
+  recordSpent(media, -min, today);
+}
+
 /** the parents redeem minutes, at most the balance; returns the minutes */
 export function redeem(media: Media, min: number, today: number): number {
   const take = Math.min(Math.round(min), balance(media));
   if (take <= 0) return 0;
   media.used += take;
-  media.spent.unshift({ day: today, min: take });
-  media.spent.length = Math.min(media.spent.length, KEEP_SPENT);
+  recordSpent(media, take, today);
   return take;
 }
 

@@ -25,6 +25,7 @@ export interface Moment {
 }
 
 interface Session extends Play {
+  sentence?: string;
   cur: string;
   input: string;
   /** "again": the second try of a word in the pond, after the tip */

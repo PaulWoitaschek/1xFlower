@@ -347,9 +347,7 @@ async function listen(page: Page) {
 const spoken = (page: Page) =>
   page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
 
-test("the pond plays the recordings of a word and its sentence", async ({
-  page,
-}) => {
+test("the pond plays only the sentence for a gap", async ({ page }) => {
   await listen(page);
   const heard: string[] = [];
   page.on("requestfinished", (request) => heard.push(request.url()));
@@ -357,10 +355,12 @@ test("the pond plays the recordings of a word and its sentence", async ({
 
   await page.locator("#cue").click();
 
-  for (const text of ["Hund", "Der Hund bellt laut."])
-    await expect
-      .poll(() => heard.some((url) => url.endsWith(clipPath("de", text))))
-      .toBe(true);
+  await expect
+    .poll(() =>
+      heard.some((url) => url.endsWith(clipPath("de", "Der Hund bellt laut."))),
+    )
+    .toBe(true);
+  expect(heard.some((url) => url.endsWith(clipPath("de", "Hund")))).toBe(false);
   expect(await spoken(page)).toEqual([]);
 });
 
@@ -408,4 +408,75 @@ test("the voice of the browser reads an own word without a recording", async ({
   await pondWith(page, { own: ["Spiel-platz"] });
 
   await expect.poll(() => spoken(page)).toEqual(["Spielplatz", "Spielplatz"]);
+});
+
+test("a chosen pair filters the pond and survives a reload", async ({
+  page,
+}) => {
+  await pondWith(page, { own: ["Hund", "Korb", "Brot"] });
+  const focus = page.locator("#pfocus").getByRole("button", { name: "d/t" });
+  await focus.click();
+  await expect(page.locator("#pmap i")).toHaveCount(2);
+  await page.reload();
+  await expect(focus).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#pmap i")).toHaveCount(2);
+  await page
+    .locator("#pfocus")
+    .getByRole("button", { name: "Automatisch" })
+    .click();
+  await expect(page.locator("#pmap i")).toHaveCount(3);
+});
+
+test("a new attempt can use another sentence, with matching audio and gap", async ({
+  page,
+}) => {
+  await listen(page);
+  const heard: string[] = [];
+  page.on("request", (request) => heard.push(request.url()));
+  await pondWith(page, { own: ["Weg"], facts: { Weg: lily } });
+  await expect(page.locator("#cueText")).toHaveText(
+    "Das Kind fragt nach dem ___.",
+  );
+  await page.locator("#cue").click();
+  await expect
+    .poll(() =>
+      heard.some((url) =>
+        url.endsWith(clipPath("de", "Das Kind fragt nach dem Weg.")),
+      ),
+    )
+    .toBe(true);
+  await type(page, "Wek");
+  await expect(page.locator("#cueText")).toHaveText(
+    "Das Kind fragt nach dem ___.",
+  );
+  await type(page, "Weg");
+  await expect(page.locator("#fb")).toContainText("Mit Tipp geschafft!");
+  await page.reload();
+  await expect(page.locator("#cueText")).toHaveText("Der ___ ist weit.");
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("einmaleins-garten-v2")!).data.a.pond
+          .practice,
+    ),
+  ).toEqual({ gk: 2 });
+});
+
+test("a new gap uses recordings for the sentence, help and solution", async ({
+  page,
+}) => {
+  await listen(page);
+  const heard = new Set<string>();
+  page.on("requestfinished", (request) =>
+    heard.add(new URL(request.url()).pathname),
+  );
+  await pondWith(page, { own: ["Wind"] });
+  await expect(page.locator("#cueText")).toHaveText("Der ___ wird stärker.");
+  await type(page, "Wint");
+  await expect(page.locator("#fb .syl")).toHaveText(["Win", "de"]);
+  await expect.poll(() => heard.has("/" + clipPath("de", "Winde"))).toBe(true);
+  await type(page, "Wint");
+  for (const text of ["Der Wind wird stärker.", "Wind"])
+    await expect.poll(() => heard.has("/" + clipPath("de", text))).toBe(true);
+  expect(await spoken(page)).toEqual([]);
 });

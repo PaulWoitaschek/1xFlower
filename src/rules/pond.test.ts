@@ -16,7 +16,7 @@ import {
   tryWord,
   wordOf,
 } from "./pond";
-import { builtIn, WORDS } from "./words";
+import { builtIn, gap, taskSentence, WORDS } from "./words";
 
 const play = (): Play => ({
   streak: 0,
@@ -205,5 +205,88 @@ describe("the animals of the pond", () => {
 
   it("has no next animal when all are there", () => {
     expect(nextResident(999)).toEqual({ resident: null, need: 0 });
+  });
+});
+
+describe("spelling practice", () => {
+  it.each([
+    ["dt", "Hund", "Brot"],
+    ["bp", "Korb", "Typ"],
+    ["gk", "Weg", "stark"],
+    ["double", "Ball", "rennt"],
+  ] as const)("selects only %s within the chosen words", (focus, a, b) => {
+    const pond = {
+      ...freshPond(),
+      own: [a, b, "Tomate"],
+      onlyOwn: true,
+      focus,
+    };
+    expect(pondWords(pond).map((w) => w.text)).toEqual([a, b]);
+  });
+
+  it("boosts other words with the same pattern until two unaided successes", () => {
+    const garden = freshGarden();
+    const pond = pondOf(garden);
+    pond.own = ["Hund", "Brot", "Korb"];
+    pond.onlyOwn = true;
+    const state = play();
+    state.last = "Hund";
+    const pick = () => pickPond(pond, state, TODAY, () => 0.65);
+    expect(pick()).toBe("Korb");
+    tryWord(garden, state, hund, "Hunt", TODAY);
+    retryWord(garden, state, hund, "Hund");
+    expect(pick()).toBe("Brot");
+    expect(pond.practice).toEqual({ dt: 2 });
+    tryWord(garden, state, builtIn("Brot")!, "Brot", TODAY);
+    expect(pond.practice).toEqual({ dt: 1 });
+    tryWord(garden, state, hund, "Hund", TODAY);
+    expect(pond.practice).toEqual({});
+  });
+
+  it("ignores mistakes outside the marked letters and caps repeated errors", () => {
+    const garden = freshGarden();
+    const pond = pondOf(garden);
+    for (const answer of ["hund", "Hand"])
+      tryWord(garden, play(), hund, answer, TODAY);
+    expect(pond.practice).toBeUndefined();
+    for (let i = 0; i < 5; i++) tryWord(garden, play(), hund, "Hunt", TODAY);
+    expect(pond.practice).toEqual({ dt: 4 });
+  });
+
+  it("tracks separate spots and related spellings beyond final consonants", () => {
+    const garden = freshGarden();
+    tryWord(garden, play(), builtIn("Klebstoff")!, "Klepstof", TODAY);
+    tryWord(garden, play(), builtIn("Häuser")!, "Heuser", TODAY);
+    expect(pondOf(garden).practice).toEqual({
+      bp: 2,
+      double: 2,
+      "ableiten:äu": 2,
+    });
+  });
+});
+
+describe("sentence tasks", () => {
+  it("uses the same recording for three gaps", () => {
+    const sentence = "Der Hund rennt zum Ball.";
+    for (const text of ["Hund", "rennt", "Ball"]) {
+      const word = builtIn(text)!;
+      expect(
+        Array.from({ length: 10 }, (_, i) => taskSentence(word, i)),
+      ).toContain(sentence);
+      expect(gap({ ...word, sentence })).toBe(sentence.replace(text, "___"));
+    }
+  });
+
+  it("avoids the previous sentence when another task is available", () => {
+    const pond = {
+      ...freshPond(),
+      onlyOwn: true,
+      own: ["Weg", "weit", "Hund"],
+    };
+    const state = { ...play(), last: "Weg", sentence: "Der Weg ist weit." };
+    expect(pickPond(pond, state, TODAY, () => 0)).toBe("Hund");
+    expect(taskSentence(builtIn("Weg")!, 0, state.sentence)).toBe(
+      "Das Kind fragt nach dem Weg.",
+    );
   });
 });

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clipPath, swingPath } from "../src/rules/clips";
 
 test.use({ serviceWorkers: "allow" });
 
@@ -24,6 +25,18 @@ test("the game starts and reads a word without internet", async ({
     return (await fetch(clips[0].url)).status;
   });
   expect(status).toBe(200);
+  const garden = swingPath("Gar-ten");
+  for (const path of [
+    clipPath("de", "Winde"),
+    garden + ".mp3",
+    garden + ".json",
+  ]) {
+    const ok = await page.evaluate(
+      async (file) => (await fetch(file)).ok,
+      path,
+    );
+    expect(ok, path).toBe(true);
+  }
 });
 
 test("the page names its manifest and icons", async ({ page }) => {

@@ -3,7 +3,8 @@ import { WORDS as VOCAB_WORDS } from "./vocab";
 
 // The recordings of the voice. A voice of ElevenLabs reads each fixed text
 // once, with the script `scripts/record.ts`, and the page plays the
-// recording. Own words have no recording, the voice of the browser reads them.
+// recording. Additional gaps reuse the same sentences. Only unknown words
+// from school need the voice of the browser.
 
 export type Lang = "de" | "en";
 
@@ -57,9 +58,13 @@ export function clipName(text: string): string {
   return hash.toString(16).padStart(8, "0");
 }
 
+// The noun "Weg" has a long e. Alone the voice reads it like "weg".
+export const spokenText = (lang: Lang, text: string) =>
+  lang === "de" && text === "Weg" ? "Weeg" : text;
+
 /** the path of the recording, relative to the page */
 export const clipPath = (lang: Lang, text: string) =>
-  "voice/" + lang + "/" + clipName(text) + ".mp3";
+  "voice/" + lang + "/" + clipName(spokenText(lang, text)) + ".mp3";
 
 // The path of the recording of a word in syllables, without the ending:
 // ".mp3" is the sound, and ".json" lists the second where each syllable starts.

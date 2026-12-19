@@ -9,7 +9,6 @@ import {
 } from "../art/flowers";
 import {
   dayOf,
-  factors,
   keyOf,
   rowComplete,
   stage,
@@ -129,14 +128,12 @@ export function renderGarden() {
   for (const key in cells) {
     const st = stage(garden, key);
     const thirst = dry.has(key) ? " thirsty" : "";
-    const off = garden.rows.includes(factors(key)[0]) ? "" : " off";
     const cur = key === sess.cur;
     if (st === "l4") blooms++;
     const cls =
       "cell " +
       st +
       thirst +
-      off +
       (cur ? " cur" : "") +
       (key === sess.bloom ? " bloomed" : "") +
       (sess.friends.includes(key) ? " hello" : "");
@@ -144,23 +141,20 @@ export function renderGarden() {
       cells[key].className = cls;
       cells[key].style.setProperty("--i", String(sess.friends.indexOf(key)));
     }
-    const mapCls =
-      st + thirst + off + (!cur ? "" : sess.grew ? " cur grew" : " cur");
+    const mapCls = st + thirst + (!cur ? "" : sess.grew ? " cur grew" : " cur");
     if (mapCells[key].className !== mapCls) mapCells[key].className = mapCls;
   }
   let trees = 0;
   for (let row = 1; row <= 10; row++) {
     const done = rowComplete(garden, row);
     if (done) trees++;
-    const off = garden.rows.includes(row) ? "" : " off";
     const tree = $("tree" + row);
     const cls =
       "tree" +
       (done ? " done" : "") +
-      (done && row === sess.newTree ? " new" : "") +
-      off;
+      (done && row === sess.newTree ? " new" : "");
     if (tree.className !== cls) tree.className = cls;
-    $("mtree" + row).className = "t" + (done ? " done" : "") + off;
+    $("mtree" + row).className = "t" + (done ? " done" : "");
   }
   renderCritters();
   renderYard();

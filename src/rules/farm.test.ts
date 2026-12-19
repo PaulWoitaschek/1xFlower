@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { newRound, type Play } from "./answer";
 import {
+  allPatches,
   answerFarm,
   CHICK_MEALS,
   divKey,
@@ -8,7 +9,6 @@ import {
   EGG_WARMTH,
   eggStage,
   farmOf,
-  farmPool,
   feedableBlooms,
   feedFlower,
   feedHay,
@@ -62,11 +62,11 @@ describe("the division tasks", () => {
     expect(quotientOf("56:8")).toBe(7);
   });
 
-  it("come from the practiced divisors", () => {
-    const keys = farmPool([3]);
-    expect(keys).toHaveLength(10);
-    expect(keys[0]).toBe("3:3");
-    expect(keys[9]).toBe("30:3");
+  it("cover all ten quotients for every divisor", () => {
+    const keys = allPatches();
+    expect(new Set(keys).size).toBe(100);
+    expect(keys[0]).toBe("1:1");
+    expect(keys[99]).toBe("100:10");
   });
 
   it("a bloom asks its product divided by its row", () => {
@@ -75,12 +75,11 @@ describe("the division tasks", () => {
 });
 
 describe("a new farm", () => {
-  it("has an egg, some hay and the first rows of the division", () => {
+  it("has an egg and some hay", () => {
     const garden = freshGarden();
     const farm = farmOf(garden);
     expect(farm.eggs).toHaveLength(1);
     expect(farm.hay).toBe(START_HAY);
-    expect(farm.rows).toEqual([2, 5, 10]);
     expect(farm.chickens).toEqual([]);
     expect(farmOf(garden)).toBe(farm);
   });
@@ -113,7 +112,8 @@ describe("a right division answer", () => {
   it("tells when the whole row is hay", () => {
     const garden = gardenWithFarm();
     const farm = garden.farm!;
-    for (const key of farmPool([2])) {
+    for (let q = 1; q <= 10; q++) {
+      const key = divKey(2, q);
       farm.facts[key] = {
         lvl: key === "4:2" ? 3 : 4,
         seen: 4,
@@ -132,7 +132,7 @@ describe("a right division answer", () => {
     const garden = gardenWithFarm();
     const farm = garden.farm!;
     for (let i = 1; i < EGG_WARMTH; i++) {
-      const result = answerFarm(garden, play(), farmPool([5])[i], i + 1, false);
+      const result = answerFarm(garden, play(), divKey(5, i + 1), i + 1, false);
       expect(result).toMatchObject({ warmed: true, hatched: null });
     }
     expect(eggStage(farm.eggs[0])).toBe(3);
@@ -169,16 +169,17 @@ describe("a wrong division answer", () => {
 });
 
 describe("the next division task", () => {
-  it("comes from the practiced rows", () => {
-    const farm = { ...freshFarm(), rows: [4] };
-    for (let i = 0; i < 20; i++) {
-      expect(divParts(pickFarm(farm, play(), Math.random))[1]).toBe(4);
-    }
+  it("can pick all 100 tasks from the start", () => {
+    const farm = freshFarm();
+    const tasks = Array.from({ length: 100 }, (_, i) =>
+      pickFarm(farm, play(), () => (i + 0.5) / 100),
+    );
+    expect(tasks).toEqual(allPatches());
   });
 
   it("prefers growing grass over hay", () => {
-    const farm = { ...freshFarm(), rows: [1] };
-    for (const key of farmPool([1])) {
+    const farm = freshFarm();
+    for (const key of allPatches()) {
       farm.facts[key] = {
         lvl: key === "3:1" ? 2 : 4,
         seen: 4,
@@ -188,8 +189,8 @@ describe("the next division task", () => {
         grown: 0,
       };
     }
-    // 9 hay patches weigh 0.5 each, the growing grass 6
-    expect(pickFarm(farm, play(), () => 0.6)).toBe("3:1");
+    // 99 hay patches weigh 0.5 each, the growing grass 6
+    expect(pickFarm(farm, play(), () => 0.1)).toBe("3:1");
   });
 });
 

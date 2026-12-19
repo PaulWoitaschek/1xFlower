@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { gardenWith, row } from "./fixtures";
-import { freshGarden } from "./garden";
-import { nothingGrows, pickNext, pool, weight, type Queue } from "./pick";
+import { gardenWith } from "./fixtures";
+import { allKeys, freshGarden } from "./garden";
+import { nothingGrows, pickNext, weight, type Queue } from "./pick";
 
 const DAY = 20_000;
 
@@ -50,38 +50,28 @@ describe("weight", () => {
   });
 });
 
-describe("pool", () => {
-  it("has the ten tasks of each practiced row", () => {
-    expect(pool([3, 7])).toHaveLength(20);
-    expect(pool([3, 7])).toContain("7x10");
-    expect(pool([3, 7])).not.toContain("4x1");
-  });
-});
-
 describe("pickNext", () => {
-  it("asks only tasks of the practiced rows", () => {
+  it("can pick all 100 tasks from the start", () => {
     const garden = freshGarden();
-    garden.rows = [6];
-    for (const random of [0, 0.25, 0.5, 0.75, 0.999]) {
-      expect(pickNext(garden, queue(), DAY, () => random)).toMatch(/^6x/);
-    }
+    const tasks = Array.from({ length: 100 }, (_, i) =>
+      pickNext(garden, queue(), DAY, () => (i + 0.5) / 100),
+    );
+    expect(tasks).toEqual(allKeys());
   });
 
   it("picks by weight", () => {
-    const garden = gardenWith({ "6x1": 0, "6x2": 4 });
-    garden.rows = [6];
-    garden.facts["6x1"].wilt = true;
-    garden.facts["6x1"].wrong = 1;
-    // weights: 6x1 has 14, 6x2 has 0.5, the eight new tasks have 2.5 each
-    expect(pickNext(garden, queue(), DAY, () => 13.9 / 34.5)).toBe("6x1");
-    expect(pickNext(garden, queue(), DAY, () => 14.1 / 34.5)).toBe("6x2");
-    expect(pickNext(garden, queue(), DAY, () => 14.6 / 34.5)).toBe("6x3");
+    const garden = gardenWith({ "1x1": 0, "1x2": 4 });
+    garden.facts["1x1"].wilt = true;
+    garden.facts["1x1"].wrong = 1;
+    const total = 14 + 0.5 + 98 * 2.5;
+    expect(pickNext(garden, queue(), DAY, () => 13.9 / total)).toBe("1x1");
+    expect(pickNext(garden, queue(), DAY, () => 14.1 / total)).toBe("1x2");
+    expect(pickNext(garden, queue(), DAY, () => 14.6 / total)).toBe("1x3");
   });
 
   it("does not ask the same task two times in a row", () => {
     const garden = freshGarden();
-    garden.rows = [6];
-    expect(pickNext(garden, queue({ last: "6x1" }), DAY, () => 0)).toBe("6x2");
+    expect(pickNext(garden, queue({ last: "1x1" }), DAY, () => 0)).toBe("1x2");
   });
 
   it("brings a task with an error back when it is due", () => {
@@ -116,50 +106,39 @@ describe("pickNext", () => {
     expect(pickNext(garden, waiting, DAY, () => 0)).toBe("7x8");
   });
 
-  it("skips a thirsty bloom when its row is not practiced", () => {
+  it("skips a thirsty bloom when it was the last task", () => {
     const garden = freshGarden();
-    garden.rows = [9];
-    const waiting = queue({ water: ["3x4", "9x9"] });
+    const waiting = queue({ last: "3x4", water: ["3x4", "9x9"] });
     expect(pickNext(garden, waiting, DAY, () => 0)).toBe("9x9");
     expect(waiting.water).toEqual([]);
-  });
-
-  it("holds a due task back when its row is not practiced", () => {
-    const garden = freshGarden();
-    garden.rows = [2];
-    const waiting = queue({ qn: 5, comeback: [{ key: "7x8", due: 5 }] });
-    expect(pickNext(garden, waiting, DAY, () => 0)).toBe("2x1");
   });
 });
 
 describe("nothingGrows", () => {
-  const restingRow = () => {
-    const garden = gardenWith({ ...row(3, 2), "3x9": 4, "3x10": 3 });
+  const restingGarden = () => {
+    const garden = gardenWith({
+      ...Object.fromEntries(allKeys().map((key) => [key, 2])),
+      "3x9": 4,
+      "3x10": 3,
+    });
     for (const fact of Object.values(garden.facts)) fact.grown = DAY;
-    garden.rows = [3];
     return garden;
   };
 
-  it("is true when each plant of the practiced rows rests or blooms", () => {
-    expect(nothingGrows(restingRow(), DAY)).toBe(true);
+  it("is true when each plant rests or blooms", () => {
+    expect(nothingGrows(restingGarden(), DAY)).toBe(true);
   });
 
   it("is false on a later day", () => {
-    expect(nothingGrows(restingRow(), DAY + 1)).toBe(false);
+    expect(nothingGrows(restingGarden(), DAY + 1)).toBe(false);
   });
 
-  it("is false while a seed or a wilted plant is in the rows", () => {
-    const seed = restingRow();
-    delete seed.facts["3x5"];
+  it("is false with a seed or a wilted plant anywhere in the garden", () => {
+    const seed = restingGarden();
+    delete seed.facts["10x10"];
     expect(nothingGrows(seed, DAY)).toBe(false);
-    const wilted = restingRow();
+    const wilted = restingGarden();
     wilted.facts["3x5"] = { ...wilted.facts["3x5"], lvl: 1, wilt: true };
     expect(nothingGrows(wilted, DAY)).toBe(false);
-  });
-
-  it("is false when a new row is practiced too", () => {
-    const garden = restingRow();
-    garden.rows = [3, 4];
-    expect(nothingGrows(garden, DAY)).toBe(false);
   });
 });

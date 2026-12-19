@@ -1,5 +1,4 @@
-import type { Fact, Garden } from "./garden";
-import { pool } from "./pick";
+import { allKeys, type Fact, type Garden } from "./garden";
 
 /** days a bloom stays fresh; each watering moves it to the next gap */
 export const GAPS = [1, 3, 7, 14];
@@ -14,9 +13,8 @@ export function thirsty(fact: Fact | undefined, today: number): boolean {
   return today - fact.watered >= GAPS[fact.gap ?? 0];
 }
 
-// Only practiced rows count, so that a row that is switched off does not nag.
 export function thirstyKeys(garden: Garden, today: number): string[] {
-  return pool(garden.rows).filter((key) => thirsty(garden.facts[key], today));
+  return allKeys().filter((key) => thirsty(garden.facts[key], today));
 }
 
 export function waterQueue(

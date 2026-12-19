@@ -152,16 +152,6 @@ function tomorrowText() {
   );
 }
 
-// The children practice all rows of the garden, the choice of the rows confused
-// them. The address with "?reihen" shows the choice again, as for the tests.
-const ROW_CHOICE = new URLSearchParams(location.search).has("reihen");
-
-function allRows() {
-  if (!ROW_CHOICE) garden.rows = freshGarden().rows;
-}
-
-const MORE_ROWS = "Nimm im Garten eine Reihe dazu!";
-
 const farmMode = () => store.mode === "farm";
 const pondMode = () => store.mode === "pond";
 const orchardMode = () => store.mode === "orchard";
@@ -231,12 +221,6 @@ function hint() {
   }
   if (nothingGrows(garden, today())) {
     const next = tomorrowText();
-    if (ROW_CHOICE && garden.rows.length < 10)
-      return (
-        '<span class="sub">In deinen Reihen wächst heute nichts mehr. ' +
-        MORE_ROWS +
-        "</span>"
-      );
     if (next) return '<span class="sub">' + next + "</span>";
   }
   const { gift, need } = nextGift(garden);
@@ -1086,66 +1070,9 @@ function gardenSummary() {
         : "Dein Garten wächst. ") +
     bloomCount(garden) +
     " von 100 blühen.";
-  const next =
-    tomorrowText() +
-    (ROW_CHOICE && nothingGrows(garden, today()) && garden.rows.length < 10
-      ? " " + MORE_ROWS
-      : "");
-  $("sumNext").textContent = next.trim();
-  $("sumNext").hidden = !next.trim();
-}
-
-// The row chips of the garden and of the farm.
-function buildRows() {
-  $("rowPick").hidden = !ROW_CHOICE;
-  rowChips(
-    "rows",
-    "row",
-    false,
-    () => garden,
-    () => factors(sess.cur)[0],
-  );
-  rowChips(
-    "frows",
-    "frow",
-    true,
-    () => farmOf(garden),
-    () => divParts(sess.cur)[1],
-  );
-}
-
-function rowChips(
-  id: string,
-  prefix: string,
-  farm: boolean,
-  owner: () => { rows: number[] },
-  curRow: () => number,
-) {
-  const rows = $(id);
-  rows.innerHTML = "";
-  for (let a = 1; a <= 10; a++) {
-    const chip = mk("button", "chip", String(a));
-    chip.id = prefix + a;
-    chip.setAttribute("aria-pressed", String(owner().rows.includes(a)));
-    chip.onclick = () => {
-      const o = owner();
-      if (o.rows.includes(a)) {
-        if (o.rows.length === 1) return;
-        o.rows = o.rows.filter((row) => row !== a);
-      } else o.rows = [...o.rows, a].sort((x, y) => x - y);
-      chip.setAttribute("aria-pressed", String(o.rows.includes(a)));
-      save();
-      const asked =
-        (farm ? farmMode() : !farmMode() && !pondMode() && !orchardMode()) &&
-        sess.phase === "ask" &&
-        !sess.feeding;
-      if (asked && !o.rows.includes(curRow())) {
-        sess.qn--;
-        newTask();
-      } else render();
-    };
-    rows.appendChild(chip);
-  }
+  const next = tomorrowText();
+  $("sumNext").textContent = next;
+  $("sumNext").hidden = !next;
 }
 
 function resetIdle() {
@@ -1157,7 +1084,6 @@ function resetIdle() {
       '<span style="font-weight:700;font-size:.9rem">Alles löschen?</span> <button class="btn solid-danger" id="resetYes">Ja, löschen</button> <button class="btn" id="resetNo">Abbrechen</button>';
     $("resetYes").onclick = () => {
       const next = freshGarden();
-      next.rows = garden.rows;
       next.farm = garden.farm;
       next.pond = garden.pond;
       next.orchard = garden.orchard;
@@ -1178,7 +1104,6 @@ function resetIdle() {
 function activate(id: string) {
   store.active = id;
   setGarden(upgrade((store.data[id] ||= freshGarden())));
-  allRows();
   claimGifts(garden);
   save();
   sess.streak = 0;
@@ -1192,7 +1117,6 @@ function activate(id: string) {
   buildOrchardSettings();
   quietPond();
   sess.shift = false;
-  buildRows();
   resetIdle();
   startRound();
 }
@@ -1367,8 +1291,6 @@ export function start() {
     next: (ms) => setTimeout(newTask, ms),
   });
   showMode();
-  allRows();
-  buildRows();
   resetIdle();
   claimGifts(garden);
   startRound();

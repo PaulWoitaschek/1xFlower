@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { freshFarm } from "./farm";
 import { gardenWith } from "./fixtures";
 import { freshGarden, type Fact, type Garden } from "./garden";
 import { DEFAULT_PIN } from "./media";
@@ -125,7 +126,6 @@ describe("loadStore", () => {
       facts,
       points: 250,
       best: 9,
-      rows: [2, 7],
     });
   });
 
@@ -211,6 +211,20 @@ describe("exportStore and importStore", () => {
     expect(to.profiles).toEqual(from.profiles);
     expect(to.active).toBe("lena");
     expect(to.data).toEqual({ lena: from.data.lena });
+  });
+
+  it("drops old row filters on import and keeps the progress in both games", () => {
+    const backup = JSON.parse(exportStore(storeWith("Lena", 300)));
+    const farm = { ...freshFarm(), hay: 12 };
+    backup.data.lena.rows = [7];
+    backup.data.lena.farm = { ...farm, rows: [2, 5, 10] };
+    const to = loadStore(disk());
+    expect(importStore(to, JSON.stringify(backup))).toBe(true);
+    expect(to.data.lena).toEqual({
+      ...gardenWith({ "7x8": 2 }),
+      points: 300,
+      farm,
+    });
   });
 
   it("does not carry the settings of the device", () => {

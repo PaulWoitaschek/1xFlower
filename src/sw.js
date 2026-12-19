@@ -58,7 +58,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const { origin, hostname } = new URL(request.url);
   if (request.mode === "navigate") {
-    // each address of the page, as `?reihen`, gets the same page
+    // Serve the same page even when the address has a query string.
     event.respondWith(
       caches
         .match(url("index.html"), { cacheName: SHELL_CACHE })

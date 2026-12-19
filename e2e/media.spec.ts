@@ -80,6 +80,35 @@ async function enterPin(page: Page, pin: string) {
   await page.locator("#pinInput").press("Enter");
 }
 
+test("parents can credit and debit whole minutes", async ({ page }) => {
+  await pondWith(page, "1234");
+  await page.locator("#starBtn").click();
+  await page.getByText("Für Eltern").click();
+  const amount = page.getByRole("spinbutton", { name: "Minuten" });
+  const add = page.getByRole("button", { name: "Einbuchen" });
+  const take = page.getByRole("button", { name: "Ausbuchen" });
+  for (const value of ["0", "-1", "1.5"]) {
+    await amount.fill(value);
+    await expect(add).toBeDisabled();
+    await expect(take).toBeDisabled();
+  }
+  await amount.fill("17");
+  await expect(take).toBeDisabled();
+  await add.click();
+  await enterPin(page, "1234");
+  await expect(amount).toHaveValue("");
+  await amount.fill("18");
+  await expect(take).toBeDisabled();
+  await amount.fill("6");
+  await take.click();
+  await expect(page.locator(".spinner")).toContainText(
+    "Buchungen: Heute −6 Min. · Heute +17 Min.",
+  );
+  await page.reload();
+  await expect(page.locator("#mstrip .mbal b")).toHaveText("11");
+  await expect(page.locator("#mstrip")).toContainText("Woche: 0 von 45 Min.");
+});
+
 test("the time in the pond earns media time, and the parents redeem it", async ({
   page,
 }) => {
@@ -133,7 +162,7 @@ test("the time in the pond earns media time, and the parents redeem it", async (
   await enterPin(page, "1234");
   await expect(page.locator("#pin")).toBeHidden();
   await expect(page.locator(".smedia .smbig b")).toHaveText("0");
-  await expect(page.locator(".spinner")).toContainText("Eingelöst: Heute 1");
+  await expect(page.locator(".spinner")).toContainText("Buchungen: Heute −1");
 
   // after the PIN the parents change more without asking again
   await page.getByRole("button", { name: "Mehr Übungszeit" }).click();

@@ -27,7 +27,7 @@ Wer an vielen Tagen übt, soll am meisten bekommen.
 
 ### Was die PIN schützt
 
-- das Einlösen von Minuten,
+- das Ein- und Ausbuchen von Minuten,
 - die Übungszeit am Tag,
 - das Laden eines Spielstands.
 
@@ -108,12 +108,16 @@ Bei gleicher Übungszeit gewinnt die Woche mit mehr Übungstagen.
 - Ein Gerät, das schon eine Übungszeit hat, behält sie.
   Früher waren es am Anfang 15 Minuten.
 
-### Guthaben und Einlösen
+### Guthaben und Buchungen
 
 - Die Minuten kommen in ein **Guthaben**.
 - Sie bleiben dort, bis die Eltern sie einlösen, auch über viele Wochen.
-- Die Eltern lösen 5, 10 oder 15 Minuten ein, oder alles.
-- Das Spiel zeigt die letzten Einlösungen mit Datum.
+- Die Eltern geben eine positive ganze Minutenzahl ein und wählen
+  „Einbuchen“ oder „Ausbuchen“. Sie können höchstens das Guthaben
+  ausbuchen. „Alles“ löst das gesamte Guthaben ein.
+- Buchungen ändern nur das Guthaben. Die Übungszeit und die Grenzen
+  für den Tag und die Woche bleiben gleich.
+- Das Spiel zeigt die letzten fünf Buchungen mit Datum und Vorzeichen.
 
 ### Uhr verstellt
 
@@ -148,12 +152,12 @@ die Minuten im Teich von heute und ein Satz, der die Felder erklärt.
 Unter „Für Eltern“:
 
 - Kacheln für Guthaben, diese Woche und heute im Teich,
-- die Knöpfe zum Einlösen,
+- das Minutenfeld und die Knöpfe zum Ein- und Ausbuchen,
 - die Übungszeit am Tag mit − und +,
 - die Minuten im Teich an jedem Tag der Woche
   und die Medienzeit, die der Tag gebracht hat, mit ✓, wenn er voll ist,
 - die Medienzeit der letzten Wochen, höchstens 4,
-- die letzten Einlösungen,
+- die letzten Buchungen,
 - den Knopf **PIN ändern**.
 
 ### Spielstände von vor dem Umbau
@@ -171,7 +175,7 @@ Unter „Für Eltern“:
 - Die Medienzeit gilt für das Gerät.
 - „Diesen Garten zurücksetzen“ lässt die Medienzeit, wie sie ist.
 - Das Spiel hält die Tage der Medienzeit 60 Tage lang
-  und die letzten 30 Einlösungen.
+  und die letzten 30 Buchungen.
 - Die Sterne haben mit der Medienzeit nichts zu tun.
 
 ---

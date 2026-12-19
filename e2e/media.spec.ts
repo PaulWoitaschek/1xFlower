@@ -80,41 +80,50 @@ async function enterPin(page: Page, pin: string) {
   await page.locator("#pinInput").press("Enter");
 }
 
-test("parents can credit and debit whole minutes", async ({ page }) => {
-  await pondWith(page, "1234");
+test("weekly views use saved days and ignore the old balance", async ({
+  page,
+}) => {
+  const day = Date.UTC(2026, 11, 7) / 86_400_000;
+  await pondWith(page, "1234", {
+    daily: 20,
+    days: {
+      [day - 7]: { ms: 1200000, min: 9 },
+      [day - 1]: { ms: 600000, min: 4 },
+      [day]: { ms: 300000, min: 2 },
+    },
+    latest: day,
+    earned: 120,
+    used: 10,
+    spent: [{ day, min: 10 }],
+  });
+  await expect(page.locator("#mstrip")).toContainText("Woche: 2 von 45 Min.");
   await page.locator("#starBtn").click();
   await page.getByText("Für Eltern").click();
-  const amount = page.getByRole("spinbutton", { name: "Minuten" });
-  const add = page.getByRole("button", { name: "Einbuchen" });
-  const take = page.getByRole("button", { name: "Ausbuchen" });
-  for (const value of ["0", "-1", "1.5"]) {
-    await amount.fill(value);
-    await expect(add).toBeDisabled();
-    await expect(take).toBeDisabled();
+  for (const section of [page.locator(".smedia"), page.locator(".spinner")]) {
+    const prev = section.getByRole("button", { name: "Vorherige Woche" });
+    const next = section.getByRole("button", { name: "Nächste Woche" });
+    await expect(next).toBeDisabled();
+    await prev.click();
+    await expect(section.locator(".smnav b")).toHaveText("30.11. – 6.12.2026");
+    await expect(section.locator(".smbig b")).toHaveText("13");
+    await expect(section.locator(".smday").last()).toContainText("+4");
+    await expect(section.locator(".smday.now")).toHaveCount(0);
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect(section.locator(".smbig b")).toHaveText("2");
+    await expect(next).toBeDisabled();
   }
-  await amount.fill("17");
-  await expect(take).toBeDisabled();
-  await add.click();
-  await enterPin(page, "1234");
-  await expect(amount).toHaveValue("");
-  await amount.fill("18");
-  await expect(take).toBeDisabled();
-  await amount.fill("6");
-  await take.click();
-  await expect(page.locator(".spinner")).toContainText(
-    "Buchungen: Heute −6 Min. · Heute +17 Min.",
+  await expect(page.locator("#starBody")).not.toContainText(
+    /Guthaben|Buchungen|Einbuchen|Ausbuchen/,
   );
-  await page.reload();
-  await expect(page.locator("#mstrip .mbal b")).toHaveText("11");
-  await expect(page.locator("#mstrip")).toContainText("Woche: 0 von 45 Min.");
+  await expect(page.locator("#pin")).toBeHidden();
 });
 
-test("the time in the pond earns media time, and the parents redeem it", async ({
+test("pond time earns weekly minutes and the daily goal requires a PIN", async ({
   page,
 }) => {
   await pondWith(page, "1234");
   const strip = page.locator("#mstrip");
-  await expect(strip).toContainText("🎬 0 Min.");
   await expect(strip).toContainText("Woche: 0 von 45 Min.");
   await expect(strip).toContainText("Heute: 0 von 9 Min. · noch 15 Min. üben");
 
@@ -136,7 +145,7 @@ test("the time in the pond earns media time, and the parents redeem it", async (
     await strip.click();
   }
   await page.clock.runFor(6_000);
-  await expect(strip.locator(".mbal b")).toHaveText("1");
+  await expect(strip.locator(".mweek b")).toHaveText("1");
   await expect(strip).toContainText("Woche: 1 von 45 Min.");
   await expect(strip.locator(".mdays i.on")).toHaveText("Mo");
   await expect(strip.locator(".mdays i.full")).toHaveCount(0);
@@ -144,33 +153,28 @@ test("the time in the pond earns media time, and the parents redeem it", async (
 
   // without a tap the clock stops: a long pause brings nothing
   await page.clock.runFor(10 * 60_000);
-  await expect(strip.locator(".mbal b")).toHaveText("1");
+  await expect(strip.locator(".mweek b")).toHaveText("1");
 
   // the stars cover the pond: the clock stands
   await page.locator("#starBtn").click();
   await expect(page.locator(".smedia .smbig b")).toHaveText("1");
-  await expect(page.locator(".smedia .smlab").first()).toHaveText(
-    "Diese Woche1 von 45 Min.",
-  );
   await expect(page.locator(".smedia .mdays i.on")).toHaveText("Mo");
 
   await page.getByText("Für Eltern").click();
   await expect(page.locator(".spinner .smday.now")).toContainText("Mo");
-  await page.getByRole("button", { name: "Alles", exact: true }).click();
+  await page.getByRole("button", { name: "Mehr Übungszeit" }).click();
   await enterPin(page, "9999");
   await expect(page.locator("#pinErr")).toHaveText("Diese PIN stimmt nicht.");
   await enterPin(page, "1234");
   await expect(page.locator("#pin")).toBeHidden();
-  await expect(page.locator(".smedia .smbig b")).toHaveText("0");
-  await expect(page.locator(".spinner")).toContainText("Buchungen: Heute −1");
-
-  // after the PIN the parents change more without asking again
+  await expect(page.locator(".smgoal")).toHaveText("20 Min.");
+  await page.getByRole("button", { name: "Weniger Übungszeit" }).click();
   await page.getByRole("button", { name: "Mehr Übungszeit" }).click();
   await expect(page.locator("#pin")).toBeHidden();
   await expect(page.locator(".smgoal")).toHaveText("20 Min.");
 
   await page.reload();
-  await expect(strip.locator(".mbal b")).toHaveText("0");
+  await expect(strip.locator(".mweek b")).toHaveText("1");
   await page.locator("#starBtn").click();
   await page.getByText("Für Eltern").click();
   await expect(page.locator(".smgoal")).toHaveText("20 Min.");
@@ -190,7 +194,6 @@ test("minutes of a day of the reckoning before stay, and the day is full", async
     latest: day,
   });
   const strip = page.locator("#mstrip");
-  await expect(strip).toContainText("🎬 10 Min.");
   await expect(strip).toContainText("Woche: 10 von 45 Min.");
   await expect(strip.locator(".mdays i.full")).toHaveText("Mo");
   await expect(strip).toContainText(
@@ -198,7 +201,7 @@ test("minutes of a day of the reckoning before stay, and the day is full", async
   );
   await writeAsked(page, 1);
   await page.clock.runFor(10_000);
-  await expect(strip.locator(".mbal b")).toHaveText("10");
+  await expect(strip.locator(".mweek b")).toHaveText("10");
   await page.locator("#starBtn").click();
   await page.getByText("Für Eltern").click();
   await expect(page.locator(".smgoal")).toHaveText("20 Min.");

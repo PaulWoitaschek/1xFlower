@@ -5,9 +5,7 @@ import { withPin } from "./media";
 import { sfx } from "./sound";
 import { store } from "./state";
 
-// The garden moves to another device in a file. Loading replaces the garden
-// of the device, and it could bring back minutes that the parents redeemed:
-// it needs the PIN of the parents.
+// Loading replaces the garden on this device and requires the parents’ PIN.
 
 function say(text: string, bad = false) {
   const msg = $("backupMsg");

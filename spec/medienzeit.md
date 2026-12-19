@@ -8,7 +8,6 @@ Diese Datei hat zwei Teile:
 ## Ziel
 
 Das Kind verdient sich durch Übung im Teich Medienzeit.
-Die Eltern lösen die Minuten ein, meist am Wochenende.
 Wer an vielen Tagen übt, soll am meisten bekommen.
 
 ---
@@ -27,7 +26,6 @@ Wer an vielen Tagen übt, soll am meisten bekommen.
 
 ### Was die PIN schützt
 
-- das Ein- und Ausbuchen von Minuten,
 - die Übungszeit am Tag,
 - das Laden eines Spielstands.
 
@@ -77,7 +75,7 @@ Medienzeit am Tag = 9 · (Minuten im Teich, höchstens die Übungszeit am Tag) /
 
 Das Spiel rundet ab. Eine Minute Medienzeit kommt erst, wenn sie ganz verdient ist,
 mit 20 Minuten Übungszeit am Tag also alle 2 Minuten und 14 Sekunden.
-Die Minuten kommen sofort ins Guthaben.
+Die Minuten zählen sofort für die laufende Woche.
 Ist die Übungszeit am Tag erreicht, ist **der Tag voll**.
 Mehr Übung an diesem Tag bringt nichts mehr.
 
@@ -108,16 +106,13 @@ Bei gleicher Übungszeit gewinnt die Woche mit mehr Übungstagen.
 - Ein Gerät, das schon eine Übungszeit hat, behält sie.
   Früher waren es am Anfang 15 Minuten.
 
-### Guthaben und Buchungen
+### Wochenübersicht
 
-- Die Minuten kommen in ein **Guthaben**.
-- Sie bleiben dort, bis die Eltern sie einlösen, auch über viele Wochen.
-- Die Eltern geben eine positive ganze Minutenzahl ein und wählen
-  „Einbuchen“ oder „Ausbuchen“. Sie können höchstens das Guthaben
-  ausbuchen. „Alles“ löst das gesamte Guthaben ein.
-- Buchungen ändern nur das Guthaben. Die Übungszeit und die Grenzen
-  für den Tag und die Woche bleiben gleich.
-- Das Spiel zeigt die letzten fünf Buchungen mit Datum und Vorzeichen.
+„Meine Sterne“ und „Für Eltern“ zeigen zuerst die laufende Woche.
+Mit den Pfeilen geht es wochenweise zurück bis zur ersten gespeicherten
+Übung und wieder vor bis zur laufenden Woche. Jede Woche zählt für sich.
+Die Übersicht zeigt den Zeitraum und die verdienten Minuten.
+Frühere Wochen zeigen für jeden Tag die Übungszeit und die Medienzeit.
 
 ### Uhr verstellt
 
@@ -130,7 +125,6 @@ Bei gleicher Übungszeit gewinnt die Woche mit mehr Übungstagen.
 
 Im Teich, über dem Wort, und im Blatt „Meine Sterne“:
 
-- das Guthaben in Minuten,
 - die Minuten dieser Woche, zum Beispiel „Woche: 26 von 45 Min.“,
 - **7 Felder** für Montag bis Sonntag.
   Die Übung im Teich füllt das Feld ihres Tages von unten.
@@ -142,26 +136,21 @@ Im Teich, über dem Wort, und im Blatt „Meine Sterne“:
 
 So merkt das Kind: Ein neuer Tag bringt mehr als noch länger heute.
 
-Kommen neue Minuten ins Guthaben, zeigt der Teich kurz „+1 Min.“.
+Verdient das Kind neue Minuten, zeigt der Teich kurz „+1 Min.“.
 Wird der Tag voll, zeigt er kurz „Tag voll ✓“.
-Im Blatt „Meine Sterne“ steht dazu „gespart, bis du sie einlöst“,
-die Minuten im Teich von heute und ein Satz, der die Felder erklärt.
+Im Blatt „Meine Sterne“ stehen dazu die Minuten im Teich von heute und ein Satz, der die Felder erklärt.
 
 ### Was Eltern sehen
 
 Unter „Für Eltern“:
 
-- Kacheln für Guthaben, diese Woche und heute im Teich,
-- das Minutenfeld und die Knöpfe zum Ein- und Ausbuchen,
+- die Wochenübersicht mit Übungszeit und Medienzeit je Tag,
 - die Übungszeit am Tag mit − und +,
-- die Minuten im Teich an jedem Tag der Woche
-  und die Medienzeit, die der Tag gebracht hat, mit ✓, wenn er voll ist,
-- die Medienzeit der letzten Wochen, höchstens 4,
-- die letzten Buchungen,
 - den Knopf **PIN ändern**.
 
 ### Spielstände von vor dem Umbau
 
+- Aus alten Spielständen zählen die gespeicherten Tage. Der frühere Kontostand und manuelle Buchungen entfallen.
 - Früher brachte ein Tagesziel in Wörtern 10 Minuten.
   Danach gab es eine Weile eine Rechnung mit einer weichen Grenze von 60 Minuten.
 - Die einfache Rechnung gilt sofort, auch für die laufende Woche.
@@ -174,8 +163,7 @@ Unter „Für Eltern“:
 
 - Die Medienzeit gilt für das Gerät.
 - „Diesen Garten zurücksetzen“ lässt die Medienzeit, wie sie ist.
-- Das Spiel hält die Tage der Medienzeit 60 Tage lang
-  und die letzten 30 Buchungen.
+- Das Spiel behält die Tageswerte für die Wochenübersicht.
 - Die Sterne haben mit der Medienzeit nichts zu tun.
 
 ---
@@ -190,6 +178,5 @@ Unter „Für Eltern“:
 | Trödeln?               | Die Uhr hält nach 20 Sekunden ohne Eingabe an, ein Wort zählt höchstens 2 Minuten | Pausen zählen nicht, langsames, echtes Üben schon.                                  |
 | Rechnung               | Linear bis 9 Minuten am Tag, feste Grenze von 45 in der Woche                     | Die weiche Grenze von 60 Minuten verstand niemand, auch die Eltern nicht.           |
 | Einstellung für Eltern | Übungszeit am Tag, 5 bis 30 Minuten, am Anfang 20                                 | Eltern denken in Minuten. 15 Minuten waren zu wenig Übung für 9 Minuten.            |
-| Guthaben               | Bleibt über die Wochen                                                            | So lösen die Eltern ein, wann sie wollen, zum Beispiel am Wochenende.               |
 | Umbau                  | Neue Rechnung sofort, jeder Tag behält seine Minuten                              | Kein Kind verliert Minuten, und nichts zählt doppelt.                               |
 | Runden                 | Ab                                                                                | Eine Minute kommt erst, wenn sie ganz verdient ist.                                 |

@@ -26,7 +26,7 @@ Vier Kacheln, jede mit dem Wert der Woche davor zum Vergleich:
 - Eltern wählen den Zeitraum: 2 Wochen, 4 Wochen oder 3 Monate.
 - **Aufgaben pro Tag:** ein Balken pro Tag, nach Bereich gefärbt.
 - **Was schon sitzt:** eine Linie pro Bereich.
-  Sie zeigt, wie viele Blüten, Heu, Seerosen und Bäume es an jedem Tag gab.
+  Sie zeigt, wie viele Blüten, Heu, Seerosen, Bäume und sicher gelernte französische Wörter es an jedem Tag gab.
   Eine Blüte zeigt eine Aufgabe, die an mehreren Tagen richtig war.
 
 ### Die Reihen

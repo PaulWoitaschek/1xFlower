@@ -60,6 +60,7 @@ describe("note", () => {
       farm: 1,
       pond: 0,
       orchard: 0,
+      market: 0,
     });
   });
 
@@ -178,8 +179,8 @@ describe("curve", () => {
     const garden = gardenWith(row(3, 4));
     note(garden, "garden", true, 1000, DAY - 30);
     expect(curve(garden, DAY, 2)).toEqual([
-      { garden: 10, farm: 0, pond: 0, orchard: 0 },
-      { garden: 10, farm: 0, pond: 0, orchard: 0 },
+      { garden: 10, farm: 0, pond: 0, orchard: 0, market: 0 },
+      { garden: 10, farm: 0, pond: 0, orchard: 0, market: 0 },
     ]);
   });
 });
@@ -244,6 +245,7 @@ describe("the orchard in the diary", () => {
       farm: 0,
       pond: 0,
       orchard: 1,
+      market: 0,
     });
     expect(starsOf(garden.days![DAY])).toBe(0);
   });
@@ -259,7 +261,13 @@ describe("the orchard in the diary", () => {
     note(garden, "orchard", true, 1000, DAY);
     const points = curve(garden, DAY, 3);
     expect(points[0]).toBeNull();
-    expect(points[1]).toEqual({ garden: 3, farm: 1, pond: 2, orchard: 0 });
+    expect(points[1]).toEqual({
+      garden: 3,
+      farm: 1,
+      pond: 2,
+      orchard: 0,
+      market: 0,
+    });
     expect(points[2]!.orchard).toBe(0);
     // also when the old day lies before the curve
     expect(curve(garden, DAY - 1, 1)[0]!.orchard).toBe(0);

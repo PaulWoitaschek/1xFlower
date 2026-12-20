@@ -1,11 +1,11 @@
 # Für alle Bereiche
 
-Diese Regeln gelten im Garten, auf dem Bauernhof, im Teich und auf der Obstwiese.
+Diese Regeln gelten im Garten, auf dem Bauernhof, im Teich, auf der Obstwiese und auf dem Wochenmarkt.
 Wenn ein Bereich etwas anders macht, steht das in seiner Datei.
 
 ## Ein Garten pro Gerät
 
-- Jedes Gerät hat genau einen Spielstand: einen Garten mit Hof, Teich und Obstwiese.
+- Jedes Gerät hat genau einen Spielstand: einen Garten mit Hof, Teich, Obstwiese und Wochenmarkt.
 - Es gibt keine Profile mehr.
   Hatte ein Gerät aus einer älteren Version mehrere Profile,
   bleibt das Profil mit den meisten Punkten.
@@ -39,12 +39,12 @@ Wenn ein Bereich etwas anders macht, steht das in seiner Datei.
   Das braucht die PIN der Eltern.
 - Die Einstellungen für den Ton bleiben auf jedem Gerät, wie sie sind.
 - **Diesen Garten zurücksetzen** löscht den Garten.
-  Hof, Teich, Obstwiese und die Medienzeit bleiben.
+  Hof, Teich, Obstwiese, Wochenmarkt und die Medienzeit bleiben.
 
 ## Runden
 
 - Garten und Bauernhof: eine Runde hat 20 Aufgaben.
-- Teich und Obstwiese: eine Runde hat 10 Aufgaben, weil Tippen länger dauert.
+- Im Teich, auf der Obstwiese und auf dem Wochenmarkt hat eine Runde 10 Aufgaben.
 - Am Ende zeigt das Spiel: „Runde geschafft!“
   Dazu kommen die richtigen Antworten, die Punkte und die neuen Blüten.
 - Das Kind kann danach eine neue Runde starten oder die Pflanzen ansehen.
@@ -128,3 +128,4 @@ Damit das Kind nichts vergisst, bekommen Blüten Durst.
     Die Aufnahmen liegen mit im Spiel. Es braucht kein Internet dafür.
   - Die eigenen Wörter des Kindes liest die Stimme des Browsers vor.
     Manche Browser haben keine deutsche oder englische Stimme.
+- Der Wochenmarkt nutzt die französische Stimme des Geräts, wenn eine vorhanden ist.

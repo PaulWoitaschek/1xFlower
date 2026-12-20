@@ -2,6 +2,7 @@ import type { Fact, Garden } from "./garden";
 import { bloomCount } from "./garden";
 import { farmOf, hayPatches } from "./farm";
 import { ripeTrees, orchardOf } from "./orchard";
+import { learned } from "./market";
 import { openLilies, pondOf } from "./pond";
 import type { Mode } from "./storage";
 
@@ -26,11 +27,12 @@ export interface Day {
   farm?: Tally;
   pond?: Tally;
   orchard?: Tally;
+  market?: Tally;
   /** what blooms at the last answer of the day */
   done?: Done;
 }
 
-export const MODES: Mode[] = ["garden", "farm", "pond", "orchard"];
+export const MODES: Mode[] = ["garden", "farm", "pond", "orchard", "market"];
 
 /** the tasks of a day that bring the first, second and third star */
 export const STAR_TASKS = [10, 30, 50];
@@ -49,6 +51,7 @@ export function doneOf(garden: Garden): Done {
     farm: hayPatches(farmOf(garden)),
     pond: openLilies(pondOf(garden)),
     orchard: ripeTrees(orchardOf(garden)),
+    market: garden.market ? learned(garden.market) : 0,
   };
 }
 
@@ -147,6 +150,7 @@ const full = (done: Partial<Done>): Done => ({
   farm: 0,
   pond: 0,
   orchard: 0,
+  market: 0,
   ...done,
 });
 
@@ -231,6 +235,7 @@ export function tricky(garden: Garden, max = 8): Tricky[] {
   add("garden", garden.facts);
   if (garden.farm) add("farm", garden.farm.facts);
   if (garden.pond) add("pond", garden.pond.facts);
+  if (garden.market) add("market", garden.market.facts);
   if (garden.orchard) add("orchard", garden.orchard.facts);
   return all
     .sort(

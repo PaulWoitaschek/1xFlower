@@ -4,22 +4,23 @@ import {
   swingPath,
   swingText,
   swingTexts,
-  type Lang,
+  type Lang as RecordedLang,
 } from "../rules/clips";
 import { context, hushMusic, voiceOut } from "./sound";
 
 // Recorded sentences sound the same on every device. The browser reads
 // school words and tips without a recording if it has a suitable voice.
 
-export type { Lang };
+export type Lang = RecordedLang | "fr";
 
 // Names of good voices. The English voice is British.
 const GOOD: Record<Lang, RegExp> = {
   de: /Anna|Petra|Markus|Viktor|Yannick|Helena|Katja|Google Deutsch/i,
+  fr: /Thomas|Amélie|Audrey|Google français/i,
   en: /Daniel|Kate|Serena|Oliver|Arthur|Google UK English/i,
 };
 /** the language tag of the utterance, and the region that ranks first */
-const TAG: Record<Lang, string> = { de: "de-DE", en: "en-GB" };
+const TAG: Record<Lang, string> = { de: "de-DE", en: "en-GB", fr: "fr-FR" };
 
 /** the pause between two recordings, in seconds */
 const GAP = 0.5;
@@ -29,6 +30,7 @@ const LEAD = 0.05;
 const voices: Record<Lang, SpeechSynthesisVoice | null> = {
   de: null,
   en: null,
+  fr: null,
 };
 
 const synth = (): SpeechSynthesis | null =>
@@ -45,7 +47,7 @@ function rank(v: SpeechSynthesisVoice, lang: Lang): number {
 
 function pickVoices() {
   const all = synth()?.getVoices() || [];
-  for (const lang of ["de", "en"] as const) {
+  for (const lang of ["de", "en", "fr"] as const) {
     const found = all.filter((v) =>
       v.lang.replace("_", "-").toLowerCase().startsWith(lang),
     );
@@ -79,9 +81,10 @@ export function initSpeech() {
   s.addEventListener?.("voiceschanged", pickVoices);
 }
 
-let recorded: Record<Lang, Set<string>> | null = null;
+let recorded: Record<RecordedLang, Set<string>> | null = null;
 
 function hasClip(text: string, lang: Lang): boolean {
+  if (lang === "fr") return false;
   if (!recorded) {
     const texts = clipTexts();
     recorded = { de: new Set(texts.de), en: new Set(texts.en) };
@@ -116,7 +119,7 @@ let playing: AudioBufferSourceNode[] = [];
 
 // Plays the recordings one after the other. The voice of the browser reads
 // the texts when a recording fails to load.
-async function play(texts: string[], rate: number, lang: Lang) {
+async function play(texts: string[], rate: number, lang: RecordedLang) {
   const mine = turn;
   const ac = context();
   const out = voiceOut();
@@ -166,7 +169,8 @@ function speak(texts: string[], rate: number, lang: Lang) {
 export function say(texts: string[], rate = 0.8, lang: Lang = "de") {
   hush();
   if (!tapped) waiting = () => say(texts, rate, lang);
-  if (texts.every((text) => hasClip(text, lang))) void play(texts, rate, lang);
+  if (lang !== "fr" && texts.every((text) => hasClip(text, lang)))
+    void play(texts, rate, lang);
   else speak(texts, rate, lang);
 }
 

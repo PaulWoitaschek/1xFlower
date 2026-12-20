@@ -1,5 +1,6 @@
 import type { Day } from "./diary";
 import type { Farm } from "./farm";
+import type { Market } from "./market";
 import type { Media } from "./media";
 import type { Orchard } from "./orchard";
 import type { Pond } from "./pond";
@@ -39,6 +40,7 @@ export interface Garden {
   pond?: Pond;
   /** the orchard with the English words, see orchardOf */
   orchard?: Orchard;
+  market?: Market;
   /** the days of practice, by the day number of dayOf, see diaryOf */
   days?: Record<number, Day>;
   /** the media time that the child earns in the pond, see mediaOf */

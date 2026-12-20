@@ -34,6 +34,7 @@ import {
 } from "../rules/media";
 import { choosePin, mediaOn, todayText, weekFields, withPin } from "./media";
 import { orchardOf, orchardWords } from "../rules/orchard";
+import { FRENCH, frenchPair } from "../rules/lists/french";
 import { pairText } from "./orchard";
 import { pondOf, pondWords } from "../rules/pond";
 import type { Mode } from "../rules/storage";
@@ -50,12 +51,14 @@ const NAMES: Record<Mode, string> = {
   farm: "Bauernhof",
   pond: "Teich",
   orchard: "Obstwiese",
+  market: "Wochenmarkt",
 };
 const WHAT: Record<Mode, string> = {
   garden: "Blüten",
   farm: "Heu",
   pond: "Seerosen",
   orchard: "Bäume",
+  market: "Wörter",
 };
 const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const RANGES = [
@@ -279,6 +282,7 @@ function canPart() {
     garden: 100,
     farm: 100,
     pond: pondWords(pondOf(garden)).length,
+    market: FRENCH.length,
     orchard: orchardWords(orchardOf(garden)).length,
   };
   for (const mode of MODES) {
@@ -770,13 +774,15 @@ function trickyPart() {
   const chips = mk("div", "stricky");
   for (const item of list) {
     const text =
-      item.mode === "orchard"
-        ? pairText(item.key)
-        : item.mode === "pond"
-          ? item.key
-          : item.mode === "farm"
-            ? item.key.replace(":", " : ")
-            : factors(item.key).join(" × ");
+      item.mode === "market"
+        ? frenchPair(item.key)
+        : item.mode === "orchard"
+          ? pairText(item.key)
+          : item.mode === "pond"
+            ? item.key
+            : item.mode === "farm"
+              ? item.key.replace(":", " : ")
+              : factors(item.key).join(" × ");
     const chip = mk("span", "c-" + item.mode + (item.wilt ? " wilt" : ""));
     chip.append(
       mk("b", null, text),

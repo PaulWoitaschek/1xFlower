@@ -62,7 +62,7 @@ for (const [width, height] of [
   test.describe(`on a landscape tablet of ${width}×${height}`, () => {
     test.use({ viewport: { width, height } });
 
-    for (const mode of ["Garden", "Farm", "Pond", "Orchard"]) {
+    for (const mode of ["Garden", "Farm", "Pond", "Orchard", "Market"]) {
       test(`the play card of the ${mode.toLowerCase()} fits without scrolling`, async ({
         page,
       }) => {
@@ -71,7 +71,9 @@ for (const [width, height] of [
         const fit = await page.evaluate(() => {
           const play = document.querySelector(".play")!;
           const keys = [
-            ...document.querySelectorAll(".pad button, .keys button, .opt"),
+            ...document.querySelectorAll(
+              ".pad button, .keys button, .opt, .crate",
+            ),
           ].filter((key) => key.getBoundingClientRect().height > 0);
           return {
             play: play.scrollHeight - play.clientHeight,

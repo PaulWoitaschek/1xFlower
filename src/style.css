@@ -31,7 +31,8 @@ body {
   --stem: #4a9a3c;
   --dry: #a88e5c;
   --water: #a9dcf5;
-  /* the four modes in the charts of the stars, checked for color blindness */
+  /* the modes in the charts of the stars */
+  --c-market: #148687;
   --c-garden: #d9465f;
   --c-farm: #c08a12;
   --c-pond: #3f7fd6;
@@ -62,6 +63,7 @@ body {
     --c-garden: #d9506a;
     --c-farm: #b5871a;
     --c-pond: #4a8ad8;
+    --c-market: #41c8c0;
     --c-orchard: #a074dc;
     color-scheme: dark;
   }
@@ -87,6 +89,7 @@ body {
   --c-garden: #d9506a;
   --c-farm: #b5871a;
   --c-pond: #4a8ad8;
+  --c-market: #41c8c0;
   --c-orchard: #a074dc;
   color-scheme: dark;
 }
@@ -1590,10 +1593,11 @@ canvas#fx {
   z-index: 30;
 }
 
-/* the mode switch: the garden practices the multiplication, the farm the division, the pond the spelling, the orchard English words */
+/* the mode switch */
 .modes {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 0.9fr 1.2fr 0.8fr 1.2fr 0.9fr;
   gap: 4px;
   padding: 4px;
   border-radius: 16px;
@@ -3054,6 +3058,10 @@ body[data-mode="pond"] .hero .fl {
 .slegend i.c-orchard {
   background: var(--c-orchard);
 }
+.sbar i.c-market,
+.slegend i.c-market {
+  background: var(--c-market);
+}
 /* the media time */
 .smedia {
   border: 2px solid color-mix(in srgb, var(--c-pond) 45%, var(--line));
@@ -3275,6 +3283,10 @@ body[data-mode="pond"] .hero .fl {
 .schart .dot.c-orchard {
   fill: var(--c-orchard);
 }
+.schart path.c-market,
+.schart .dot.c-market {
+  fill: var(--c-market);
+}
 .schart path.line {
   fill: none;
   stroke-width: 2;
@@ -3289,6 +3301,9 @@ body[data-mode="pond"] .hero .fl {
 }
 .schart path.line.c-pond {
   stroke: var(--c-pond);
+}
+.schart path.line.c-market {
+  stroke: var(--c-market);
 }
 .schart path.line.c-orchard {
   stroke: var(--c-orchard);
@@ -3355,6 +3370,9 @@ body[data-mode="pond"] .hero .fl {
 }
 .stricky span.c-orchard {
   border-left-color: var(--c-orchard);
+}
+.stricky span.c-market {
+  border-left-color: var(--c-market);
 }
 .stricky b {
   font-family: var(--display);
@@ -3428,5 +3446,20 @@ body[data-mode="pond"] .hero .fl {
   .rainbow path {
     animation: none;
     stroke-dashoffset: 0;
+  }
+}
+
+/* Keep the five signs above their names in narrow cards. */
+@container (max-width:580px) {
+  .modes button {
+    min-width: 0;
+    font-size: clamp(10px, 3.65cqw, 15px);
+    line-height: 1.25;
+    padding: 5px 0;
+  }
+  .modes button b {
+    display: block;
+    margin: 0;
+    font-size: 1rem;
   }
 }

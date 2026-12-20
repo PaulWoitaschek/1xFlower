@@ -24,6 +24,8 @@ import {
   pickFarm,
   quotientOf,
 } from "../rules/farm";
+import { MARKET_ROUND } from "../rules/market";
+import { frenchPair } from "../rules/lists/french";
 import { ORCHARD_ROUND, orchardOf, pickOrchard } from "../rules/orchard";
 import {
   arrives,
@@ -61,6 +63,13 @@ import {
   mealText,
   renderFarm,
 } from "./farm";
+import {
+  buildMarket,
+  marketSummary,
+  newMarketTask,
+  pickCrate,
+  renderMarket,
+} from "./market";
 import {
   buildOrchard,
   buildOrchardSettings,
@@ -154,6 +163,7 @@ function tomorrowText() {
 
 const farmMode = () => store.mode === "farm";
 const pondMode = () => store.mode === "pond";
+const marketMode = () => store.mode === "market";
 const orchardMode = () => store.mode === "orchard";
 
 const sub = (text: string) => '<span class="sub">' + text + "</span>";
@@ -213,6 +223,7 @@ function pondHint() {
 }
 
 function hint() {
+  if (marketMode()) return "";
   if (orchardMode()) return orchardHint();
   if (pondMode()) return pondHint();
   if (farmMode()) return farmHint();
@@ -240,9 +251,11 @@ function hint() {
 function startRound() {
   sess.bales = 0;
   sess.chicks = 0;
-  if (pondMode() || orchardMode()) {
+  if (pondMode() || orchardMode() || marketMode()) {
     sess.water = [];
-    sess.round = newRound(pondMode() ? POND_ROUND : ORCHARD_ROUND);
+    sess.round = newRound(
+      marketMode() ? MARKET_ROUND : pondMode() ? POND_ROUND : ORCHARD_ROUND,
+    );
     newTask();
     return;
   }
@@ -258,7 +271,13 @@ function startRound() {
   newTask();
 }
 
+// Leaving a mode during feedback must not skip the next mode's first task.
+let nextTimer: number | undefined;
+function nextAfter(ms: number) {
+  nextTimer = window.setTimeout(newTask, ms);
+}
 function newTask() {
+  clearTimeout(nextTimer);
   quietPond();
   if (sess.round.n >= sess.round.size) {
     showSummary();
@@ -268,6 +287,7 @@ function newTask() {
   sess.feeding = null;
   if (orchardMode()) sess.cur = pickOrchard(orchardOf(garden), sess, today());
   else if (pondMode()) sess.cur = pickPond(pondOf(garden), sess, today());
+  else if (marketMode()) newMarketTask();
   else if (!farmMode()) sess.cur = pickNext(garden, sess, today());
   else if (sess.feed) {
     sess.feeding = sess.feed;
@@ -348,7 +368,7 @@ function submit() {
       sfx("water");
       haptic("good");
       rainOnFlower();
-      setTimeout(newTask, 1300);
+      nextAfter(1300);
     } else {
       sess.input = "";
       render();
@@ -479,10 +499,7 @@ function submit() {
     }
     if (!visitor && Math.random() < 0.3) passerBy();
   }
-  setTimeout(
-    newTask,
-    rowDone || gift ? 2800 : bloom ? 2500 : visitor ? 2100 : 1350,
-  );
+  nextAfter(rowDone || gift ? 2800 : bloom ? 2500 : visitor ? 2100 : 1350);
 }
 
 // The first answer to a division task on the farm.
@@ -587,7 +604,7 @@ function submitFarm(value: number, fast: boolean) {
       confetti();
     }
   }
-  setTimeout(newTask, big ? 2700 : meal || newHay ? 2100 : 1350);
+  nextAfter(big ? 2700 : meal || newHay ? 2100 : 1350);
 }
 
 // How the pond says that something grew.
@@ -632,7 +649,7 @@ function submitTyped<V>(flow: TypedFlow<V>, flavor: Flavor) {
       sfx("water");
       haptic("good");
       rainOnFlower();
-      setTimeout(newTask, 1300);
+      nextAfter(1300);
     } else {
       sess.input = "";
       render();
@@ -663,7 +680,7 @@ function submitTyped<V>(flow: TypedFlow<V>, flavor: Flavor) {
       haptic("good");
       sparkle(14, flavor.color);
       flow.onRight();
-      setTimeout(newTask, Math.max(1700, flow.wait));
+      nextAfter(Math.max(1700, flow.wait));
     } else {
       setFb("bad", flow.solution(result.verdict));
       sess.phase = "fix";
@@ -776,7 +793,7 @@ function rightWord(result: PondRight, k: Flavor, extra = "", wait = 0) {
       confetti();
     }
   }
-  setTimeout(newTask, Math.max(resident ? 2800 : bloom ? 2500 : 1350, wait));
+  nextAfter(Math.max(resident ? 2800 : bloom ? 2500 : 1350, wait));
 }
 
 // A key of the letter keyboard of the pond and the orchard.
@@ -846,7 +863,7 @@ function press(k: string) {
 }
 
 function renderTask() {
-  if (!pondMode() && !orchardMode()) {
+  if (!pondMode() && !orchardMode() && !marketMode()) {
     const [a, b] = farmMode() ? divParts(sess.cur) : factors(sess.cur);
     $("qa").textContent = String(a);
     $("qop").textContent = farmMode() ? ":" : "×";
@@ -868,17 +885,21 @@ function renderTask() {
   const size = sess.round.size;
   const shown = Math.min(sess.round.n + (sess.phase === "ask" ? 1 : 0), size);
   $("roundText").textContent =
-    (pondMode() || orchardMode()
-      ? "Wort "
-      : sess.round.water
-        ? "Gießrunde: Blume "
-        : "Aufgabe ") +
+    (marketMode()
+      ? "Auftrag "
+      : pondMode() || orchardMode()
+        ? "Wort "
+        : sess.round.water
+          ? "Gießrunde: Blume "
+          : "Aufgabe ") +
     Math.max(shown, 1) +
     " von " +
     size;
   const progress = $("progress");
   progress.style.gridTemplateColumns =
-    pondMode() || orchardMode() ? "repeat(" + size + ", 1fr)" : "";
+    pondMode() || orchardMode() || marketMode()
+      ? "repeat(" + size + ", 1fr)"
+      : "";
   progress.innerHTML = "";
   for (let i = 0; i < size; i++) {
     // the second try of a word has no mark yet, but the word counts already
@@ -888,7 +909,8 @@ function renderTask() {
     progress.appendChild(mk("i", sess.round.marks[i] || (now ? "now" : null)));
   }
 
-  if (orchardMode()) renderOrchardTask();
+  if (marketMode()) renderMarket();
+  else if (orchardMode()) renderOrchardTask();
   else if (pondMode()) renderPondTask();
   else if (farmMode()) renderFarmHero();
   else renderHero();
@@ -983,7 +1005,10 @@ function showSummary() {
         : "Runde geschafft!";
   $("sumPoints").textContent = "+" + round.points + " Punkte in dieser Runde";
   quietPond();
-  if (orchardMode()) {
+  if (marketMode()) {
+    $("sumGarden").textContent = marketSummary();
+    $("sumNext").hidden = true;
+  } else if (orchardMode()) {
     $("sumGarden").textContent = orchardSummary();
     $("sumNext").hidden = true;
   } else if (pondMode()) pondSummary();
@@ -996,16 +1021,18 @@ function showSummary() {
       mk(
         "span",
         null,
-        orchardMode()
-          ? pairText(key)
-          : pondMode()
-            ? key
-            : key.replace("x", " × ").replace(":", " : "),
+        marketMode()
+          ? frenchPair(key)
+          : orchardMode()
+            ? pairText(key)
+            : pondMode()
+              ? key
+              : key.replace("x", " × ").replace(":", " : "),
       ),
     );
   }
   $("sumMissLab").textContent =
-    pondMode() || orchardMode()
+    pondMode() || orchardMode() || marketMode()
       ? "Diese Wörter üben wir weiter:"
       : "Diese Aufgaben gießen wir weiter:";
   $("sumMissWrap").hidden = !round.missed.length;
@@ -1087,6 +1114,7 @@ function resetIdle() {
       next.farm = garden.farm;
       next.pond = garden.pond;
       next.orchard = garden.orchard;
+      next.market = garden.market;
       // the media time is not part of the garden: the minutes stay
       next.media = garden.media;
       setGarden(next);
@@ -1145,7 +1173,9 @@ function showMode() {
   $("modeFarm").setAttribute("aria-pressed", String(mode === "farm"));
   $("modePond").setAttribute("aria-pressed", String(mode === "pond"));
   $("modeOrchard").setAttribute("aria-pressed", String(mode === "orchard"));
+  $("modeMarket").setAttribute("aria-pressed", String(mode === "market"));
   const look = {
+    market: "Wochenmarkt ansehen",
     garden: "Garten ansehen",
     farm: "Hof ansehen",
     pond: "Teich ansehen",
@@ -1195,6 +1225,17 @@ export function start() {
       return;
     }
     if ((e.target as Element | null)?.closest("textarea, input")) return;
+    if (marketMode()) {
+      if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.repeat &&
+        /^[1-3]$/.test(e.key)
+      )
+        pickCrate(+e.key - 1);
+      return;
+    }
     if (pondMode() || orchardMode()) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (orchardMode() && /^[1-4]$/.test(e.key)) pickOption(+e.key - 1);
@@ -1249,16 +1290,18 @@ export function start() {
     $("again").click();
     showGarden();
   };
-  $("mapBtn").onclick = showGarden;
+  $("visitMarket").onclick = $("mapBtn").onclick = showGarden;
   $("toPlay").onclick =
     $("fToPlay").onclick =
     $("pToPlay").onclick =
+    $("mToPlay").onclick =
     $("oToPlay").onclick =
       () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   $("modeGarden").onclick = () => setMode("garden");
   $("modeFarm").onclick = () => setMode("farm");
   $("modePond").onclick = () => setMode("pond");
   $("modeOrchard").onclick = () => setMode("orchard");
+  $("modeMarket").onclick = () => setMode("market");
   initSpeech();
   initBackup(() => activate(store.active!));
   initMusic();
@@ -1279,6 +1322,15 @@ export function start() {
   buildGarden();
   buildFarm(pickFlower);
   buildPond({ press: pressLetter, changed: wordsChanged, render });
+  buildMarket({
+    render,
+    noteAnswer,
+    next: nextAfter,
+    change: () => {
+      sess.qn--;
+      newTask();
+    },
+  });
   buildOrchard({
     press: pressLetter,
     changed: wordsChanged,
@@ -1288,7 +1340,7 @@ export function start() {
     noteAnswer,
     rightWord: (result, extra, wait) =>
       rightWord(result, orchardFlavor(), extra, wait),
-    next: (ms) => setTimeout(newTask, ms),
+    next: nextAfter,
   });
   showMode();
   resetIdle();

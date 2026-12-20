@@ -8,8 +8,8 @@ export interface Profile {
   flower: number;
 }
 
-/** the garden practices the multiplication, the farm the division, the pond the spelling, the orchard English words */
-export type Mode = "garden" | "farm" | "pond" | "orchard";
+/** the garden practices the multiplication, the farm the division, the pond the spelling, the orchard English words, the market French */
+export type Mode = "garden" | "farm" | "pond" | "orchard" | "market";
 
 export interface Store {
   v: 2;

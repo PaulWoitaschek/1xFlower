@@ -1,18 +1,20 @@
 # 1xFlower: Product Spec
 
-Stand: 7. Dezember 2026
+Stand: 20. Dezember 2026
 
 ## Worum es geht
 
 1xFlower ist ein Lernspiel für Kinder im Grundschulalter.
-Das Kind übt im Spiel vier Dinge:
+Das Kind übt im Spiel fünf Dinge:
 
 - das Einmaleins,
 - das Teilen,
 - die Rechtschreibung,
-- englische Wörter.
+- englische Wörter,
+- französische Wörter.
 
-Jede Aufgabe ist eine Pflanze.
+In den ersten vier Bereichen ist jede Aufgabe eine Pflanze.
+Auf dem Wochenmarkt öffnet das Kind neue Stände.
 Richtige Antworten lassen die Pflanze wachsen.
 So sieht das Kind, was es schon kann.
 
@@ -36,16 +38,17 @@ Das Spiel läuft im Browser: https://1xflower.woitaschek.de/
 
 ## Die Bereiche
 
-| Bereich             | Was das Kind übt                                           | Datei                          |
-| ------------------- | ---------------------------------------------------------- | ------------------------------ |
-| Für alle Bereiche   | Speichern, Runden, Punkte, Wachsen, Welken, Durst, Stimmen | [grundlagen.md](grundlagen.md) |
-| Garten              | Einmaleins                                                 | [garten.md](garten.md)         |
-| Bauernhof           | Teilen                                                     | [bauernhof.md](bauernhof.md)   |
-| Teich               | Rechtschreibung                                            | [teich.md](teich.md)           |
-| Obstwiese           | Englische Wörter                                           | [obstwiese.md](obstwiese.md)   |
-| Sterne und Tagebuch | Übung an jedem Tag                                         | [sterne.md](sterne.md)         |
-| Für Eltern          | Überblick über das Lernen                                  | [eltern.md](eltern.md)         |
-| Medienzeit          | Zeit im Teich bringt Medienzeit, mit weicher Grenze        | [medienzeit.md](medienzeit.md) |
+| Bereich             | Was das Kind übt                                           | Datei                            |
+| ------------------- | ---------------------------------------------------------- | -------------------------------- |
+| Für alle Bereiche   | Speichern, Runden, Punkte, Wachsen, Welken, Durst, Stimmen | [grundlagen.md](grundlagen.md)   |
+| Garten              | Einmaleins                                                 | [garten.md](garten.md)           |
+| Bauernhof           | Teilen                                                     | [bauernhof.md](bauernhof.md)     |
+| Teich               | Rechtschreibung                                            | [teich.md](teich.md)             |
+| Obstwiese           | Englische Wörter                                           | [obstwiese.md](obstwiese.md)     |
+| Wochenmarkt         | Französische Wörter                                        | [wochenmarkt.md](wochenmarkt.md) |
+| Sterne und Tagebuch | Übung an jedem Tag                                         | [sterne.md](sterne.md)           |
+| Für Eltern          | Überblick über das Lernen                                  | [eltern.md](eltern.md)           |
+| Medienzeit          | Zeit im Teich bringt Medienzeit, mit weicher Grenze        | [medienzeit.md](medienzeit.md)   |
 
 ## Wörter in dieser Spec
 

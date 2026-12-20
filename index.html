@@ -25,6 +25,7 @@
       href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
     />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/market.css" />
   </head>
   <body data-mode="garden">
     <canvas id="fx"></canvas>
@@ -67,6 +68,13 @@
             <button id="modeOrchard" aria-pressed="false">
               <b>En</b> Obstwiese
             </button>
+            <button
+              id="modeMarket"
+              aria-label="Französisch – Wochenmarkt"
+              aria-pressed="false"
+            >
+              <b>Fr</b> Markt
+            </button>
           </div>
           <div>
             <div class="roundlabel">
@@ -76,6 +84,32 @@
             <div class="progress" id="progress"></div>
           </div>
           <div class="mstrip" id="mstrip" aria-label="Medienzeit" hidden></div>
+          <div id="marketGame">
+            <div class="market-label">
+              <strong id="marketTopic"></strong>
+              <span id="marketLevel" role="img"></span>
+              <button id="visitMarket">Zum Markt ↓</button>
+            </div>
+            <div id="counter">
+              <div id="customer"></div>
+              <div class="market-bubble">
+                <strong id="order" aria-live="polite"></strong>
+                <div class="market-tools">
+                  <button id="listenFr" aria-label="Französisch anhören">
+                    🔊 Hören
+                  </button>
+                  <button id="marketTip">Tipp</button>
+                </div>
+              </div>
+              <div id="crates"></div>
+              <div id="basket" hidden>
+                <button id="unpack" aria-label="Eins herausnehmen">−</button>
+                <button id="pack" aria-label="Eins einpacken"></button>
+                <button id="deliver">Fertig</button>
+              </div>
+              <div id="marketMessage" role="status"></div>
+            </div>
+          </div>
           <div class="task" id="task">
             <div class="scene">
               <button class="mapbtn" id="mapBtn" aria-label="Garten ansehen">
@@ -120,6 +154,20 @@
           <div class="keys" id="keys" aria-label="Tastatur"></div>
         </section>
 
+        <aside class="garden pond" id="market" aria-label="Mein Wochenmarkt">
+          <div class="ghead">
+            <h2>Mein Wochenmarkt</h2>
+            <button class="btn" id="mToPlay">Weiter üben</button>
+          </div>
+          <p class="gcount" id="marketCount"></p>
+          <div
+            id="marketStalls"
+            role="group"
+            aria-label="Stand auswählen"
+          ></div>
+          <div id="marketGuests" aria-label="Stammgäste"></div>
+          <p class="gcount" id="marketGoal"></p>
+        </aside>
         <aside class="garden" id="garden" aria-label="Mein Garten">
           <div class="ghead">
             <h2 id="gTitle">Mein Garten</h2>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { clipPath } from "../src/rules/clips";
 import { FRENCH } from "../src/rules/lists/french";
 
 async function open(page: Page) {
@@ -13,7 +14,7 @@ async function open(page: Page) {
 async function discover(page: Page) {
   await expect(page.locator("#crates .show")).toHaveCount(1);
   await page.locator("#crates .show").click();
-  await page.clock.fastForward(1400);
+  await page.clock.fastForward(2000);
 }
 
 test("the market introduces words, helps after a miss and saves only completed orders", async ({
@@ -100,9 +101,44 @@ test("a round includes real packing, opens the café, and earns one star", async
   await expect(cafe).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the French device voice reads the order, a mode change cancels pending feedback", async ({
+test("the market plays and replays the French recording without a device voice", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "speechSynthesis", { value: null });
+    // Count decoded recordings only. The music also starts noise buffers.
+    const decoded = new WeakSet<AudioBuffer>();
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (...args) {
+      const buffer = await decode.apply(this, args);
+      decoded.add(buffer);
+      return buffer;
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (this.buffer && decoded.has(this.buffer))
+        document.body.dataset.plays = String(
+          Number(document.body.dataset.plays || 0) + 1,
+        );
+    };
+  });
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    const url = new URL(r.url());
+    if (url.pathname.startsWith("/voice/fr/")) requests.push(url.pathname);
+  });
+  await open(page);
+  await expect(page.locator("body")).toHaveAttribute("data-plays", "1");
+  await page.locator("#listenFr").click();
+  await expect(page.locator("body")).toHaveAttribute("data-plays", "2");
+  expect(requests).toEqual(["/" + clipPath("fr", "la pomme")]);
+});
+
+test("a missing recording falls back to the French device voice, a mode change cancels pending feedback", async ({
+  page,
+}) => {
+  await page.route("**/voice/fr/*.mp3", (route) => route.abort());
   await page.addInitScript(() => {
     // Chromium only accepts native SpeechSynthesisVoice instances on a
     // native utterance, so provide both halves of the device voice stub.

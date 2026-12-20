@@ -1,6 +1,15 @@
 import { see, type Play } from "./answer";
 import type { Fact, Garden } from "./garden";
-import { FRENCH, type FrenchGroup, type FrenchWord } from "./lists/french";
+import {
+  FRENCH,
+  headword,
+  countItems,
+  countRequest,
+  EXTRA_REQUESTS,
+  byFrench,
+  type FrenchGroup,
+  type FrenchWord,
+} from "./lists/french";
 import { pickWeighted } from "./pick";
 import { grow, tipRight, wordWeight } from "./pond";
 
@@ -131,7 +140,7 @@ export function orderFor(
       : word.group === "numbers"
         ? "count"
         : "find";
-  const spoken = word.fr.split(" / ")[0];
+  const spoken = headword(word);
   const order: Order = {
     word,
     kind,
@@ -141,25 +150,19 @@ export function orderFor(
   };
   if (kind === "find" && level >= 2) {
     // Combine known words. Only the item being practised earns progress.
-    if (
-      ["la pomme", "la poire", "la carotte"].includes(word.fr) &&
-      m.facts.deux?.right
-    ) {
+    if (countItems.includes(word) && m.facts.deux?.right) {
       order.quantity = 2;
-      const red = word.fr === "la pomme" && m.facts.rouge?.right;
       order.prompt =
-        "Deux " +
-        word.fr.slice(3) +
-        "s" +
-        (red ? " rouges" : "") +
-        ", s’il te plaît !";
+        word.fr === "la pomme" && m.facts.rouge?.right
+          ? EXTRA_REQUESTS.redApples
+          : countRequest(byFrench.get("deux")!, word);
     }
     if (
       word.fr === "les chaussettes" &&
       m.facts["le pied"]?.right &&
       m.facts["froid / froide"]?.right
     ) {
-      order.prompt = "J’ai froid aux pieds !";
+      order.prompt = EXTRA_REQUESTS.coldFeet;
       order.choices = FRENCH.filter((w) =>
         ["le bonnet", "l’écharpe"].includes(w.fr),
       );
@@ -167,18 +170,13 @@ export function orderFor(
       return order;
     }
     if (word.fr === "l’école" && m.facts["le sac"]?.right)
-      order.prompt = "Apporte le sac à l’école !";
+      order.prompt = EXTRA_REQUESTS.school;
   }
   if (kind === "count") {
     order.quantity = Number(word.pic);
-    const fruits = FRENCH.filter(
-      (w) =>
-        ["la pomme", "la poire", "la carotte"].includes(w.fr) &&
-        m.facts[w.fr]?.right,
-    );
-    const fruit = level && fruits.length ? take(fruits, random) : FRENCH[0];
-    order.fruit = fruit;
-    order.prompt = word.phrase.replace("pomme", fruit.fr.slice(3));
+    const fruits = countItems.filter((w) => m.facts[w.fr]?.right);
+    order.fruit = level && fruits.length ? take(fruits, random) : countItems[0];
+    order.prompt = countRequest(word, order.fruit);
     return order;
   }
   // Prefer distractors the child has already seen. The first pictures stay

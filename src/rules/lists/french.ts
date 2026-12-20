@@ -269,3 +269,19 @@ export function frenchPair(key: string) {
   const word = byFrench.get(key);
   return word ? word.fr + " = " + word.de : key;
 }
+
+// Alternatives share a learning goal. Read the same form that the child
+// hears when discovering the word, without saying a slash.
+export const headword = (word: FrenchWord) => word.fr.split(" / ")[0];
+
+export const countItems = ["la pomme", "la poire", "la carotte"].map((key) =>
+  byFrench.get(key)!,
+);
+export const countRequest = (number: FrenchWord, item: FrenchWord) =>
+  number.phrase.replace("pomme", item.fr.slice(3));
+
+export const EXTRA_REQUESTS = {
+  redApples: "Deux pommes rouges, s’il te plaît !",
+  coldFeet: "J’ai froid aux pieds !",
+  school: "Apporte le sac à l’école !",
+};

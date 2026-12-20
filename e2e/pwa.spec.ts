@@ -28,6 +28,8 @@ test("the game starts and reads a word without internet", async ({
   const garden = swingPath("Gar-ten");
   for (const path of [
     clipPath("de", "Winde"),
+    clipPath("fr", "la pomme"),
+    clipPath("fr", "Deux poires, s’il te plaît !"),
     garden + ".mp3",
     garden + ".json",
   ]) {

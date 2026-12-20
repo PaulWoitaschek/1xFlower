@@ -1,3 +1,10 @@
+import {
+  FRENCH,
+  headword,
+  countItems,
+  countRequest,
+  EXTRA_REQUESTS,
+} from "./lists/french";
 import { WORDS as POND_WORDS } from "./words";
 import { WORDS as VOCAB_WORDS } from "./vocab";
 
@@ -6,7 +13,7 @@ import { WORDS as VOCAB_WORDS } from "./vocab";
 // recording. Additional gaps reuse the same sentences. Only unknown words
 // from school need the voice of the browser.
 
-export type Lang = "de" | "en";
+export type Lang = "de" | "en" | "fr";
 
 /** the texts that the pond reads: the word, its sentence and the help word */
 export function pondTexts(): string[] {
@@ -23,6 +30,19 @@ export function pondTexts(): string[] {
 
 /** the texts that the orchard reads: the English words */
 export const orchardTexts = (): string[] => VOCAB_WORDS.map((word) => word.en);
+
+/** Every spoken headword and request, including the combinations at the counter. */
+export function marketTexts(): string[] {
+  return [
+    ...FRENCH.flatMap((word) => [
+      headword(word),
+      ...(word.group === "numbers"
+        ? countItems.map((item) => countRequest(word, item))
+        : [word.phrase]),
+    ]),
+    ...Object.values(EXTRA_REQUESTS),
+  ];
+}
 
 /** a word in syllables as the voice gets it, as "Scho-ko-la-de" */
 export const swingText = (syllables: string[]) => syllables.join("-");
@@ -44,6 +64,7 @@ export function clipTexts(): Record<Lang, string[]> {
   return {
     de: [...new Set(pondTexts())],
     en: [...new Set(orchardTexts())],
+    fr: [...new Set(marketTexts())],
   };
 }
 

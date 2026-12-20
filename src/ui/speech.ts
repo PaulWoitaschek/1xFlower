@@ -4,14 +4,14 @@ import {
   swingPath,
   swingText,
   swingTexts,
-  type Lang as RecordedLang,
+  type Lang,
 } from "../rules/clips";
 import { context, hushMusic, voiceOut } from "./sound";
 
 // Recorded sentences sound the same on every device. The browser reads
 // school words and tips without a recording if it has a suitable voice.
 
-export type Lang = RecordedLang | "fr";
+export type { Lang };
 
 // Names of good voices. The English voice is British.
 const GOOD: Record<Lang, RegExp> = {
@@ -81,13 +81,16 @@ export function initSpeech() {
   s.addEventListener?.("voiceschanged", pickVoices);
 }
 
-let recorded: Record<RecordedLang, Set<string>> | null = null;
+let recorded: Record<Lang, Set<string>> | null = null;
 
 function hasClip(text: string, lang: Lang): boolean {
-  if (lang === "fr") return false;
   if (!recorded) {
     const texts = clipTexts();
-    recorded = { de: new Set(texts.de), en: new Set(texts.en) };
+    recorded = {
+      de: new Set(texts.de),
+      en: new Set(texts.en),
+      fr: new Set(texts.fr),
+    };
   }
   return recorded[lang].has(text);
 }
@@ -119,7 +122,7 @@ let playing: AudioBufferSourceNode[] = [];
 
 // Plays the recordings one after the other. The voice of the browser reads
 // the texts when a recording fails to load.
-async function play(texts: string[], rate: number, lang: RecordedLang) {
+async function play(texts: string[], rate: number, lang: Lang) {
   const mine = turn;
   const ac = context();
   const out = voiceOut();
@@ -169,8 +172,7 @@ function speak(texts: string[], rate: number, lang: Lang) {
 export function say(texts: string[], rate = 0.8, lang: Lang = "de") {
   hush();
   if (!tapped) waiting = () => say(texts, rate, lang);
-  if (lang !== "fr" && texts.every((text) => hasClip(text, lang)))
-    void play(texts, rate, lang);
+  if (texts.every((text) => hasClip(text, lang))) void play(texts, rate, lang);
   else speak(texts, rate, lang);
 }
 

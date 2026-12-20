@@ -1,4 +1,4 @@
-// Records the fixed texts of the pond and the orchard with voices of
+// Records the fixed texts of the pond, orchard and market with voices of
 // ElevenLabs, so that each device hears the same good voice. Run it after a
 // change to the word lists:
 //
@@ -20,10 +20,12 @@ import {
 import { dirname, join } from "node:path";
 import { createServer } from "vite";
 
-type Lang = "de" | "en";
+import type { Lang } from "../src/rules/clips";
 
 /** the voice and the model of each language */
 const VOICES: Record<Lang, { voice: string; model: string }> = {
+  // Juliette, standard French
+  fr: { voice: "tD8cnNbusTVrDGetYMSl", model: "eleven_v4" },
   // Piero
   de: { voice: "9aLXbGY4BEHhMWw0SgDi", model: "eleven_v4" },
   // Brittney, a British voice
@@ -46,7 +48,7 @@ const root = join(import.meta.dirname, "..");
 const server = await createServer({
   root,
   logLevel: "error",
-  server: { middlewareMode: true },
+  server: { middlewareMode: true, hmr: false, ws: false },
 });
 const clips = (await server.ssrLoadModule(
   "/src/rules/clips.ts",

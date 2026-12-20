@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  type Lang,
   clipName,
   clipPath,
   clipTexts,
@@ -17,7 +18,7 @@ describe("the recordings", () => {
   it("exist for each fixed text, run scripts/record.ts after a change to the words", () => {
     const missing = Object.entries(clipTexts()).flatMap(([lang, texts]) =>
       texts.filter(
-        (text) => !existsSync(new URL(clipPath(lang as "de", text), dir)),
+        (text) => !existsSync(new URL(clipPath(lang as Lang, text), dir)),
       ),
     );
     expect(missing).toEqual([]);
@@ -29,7 +30,7 @@ describe("the recordings", () => {
       expect(files.sort()).toEqual(
         texts
           .map((text) =>
-            clipPath(lang as "de", text)
+            clipPath(lang as Lang, text)
               .split("/")
               .pop(),
           )

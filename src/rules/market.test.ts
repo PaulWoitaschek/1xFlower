@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { newRound, type Play } from "./answer";
+import { clipTexts } from "./clips";
 import { curve, note, starsOf, tricky } from "./diary";
 import { gardenWith } from "./fixtures";
 import { freshGarden } from "./garden";
@@ -30,6 +31,7 @@ const apple = byFrench.get("la pomme")!;
 const day = 20800;
 describe("French market", () => {
   it("covers the 200 words once, in five stalls of three groups", () => {
+    const recordings = new Set(clipTexts().fr);
     expect(byFrench.size).toBe(200);
     expect(Object.keys(GROUPS)).toHaveLength(15);
     expect(STALLS.map((s) => s.order.length)).toEqual([40, 40, 40, 40, 40]);
@@ -41,6 +43,8 @@ describe("French market", () => {
       for (const lvl of [-1, 0, 1, 2, 3, 4]) {
         if (lvl >= 0) m.facts[w.fr] = gardenWith({ [w.fr]: lvl }).facts[w.fr];
         const order = orderFor(m, w);
+        if (order.kind !== "name")
+          expect(recordings.has(order.prompt), order.prompt).toBe(true);
         if (lvl === -1) expect(order.kind).toBe("discover");
         if (lvl === 3) expect(order.kind).toBe("name");
         if (order.kind === "count") {

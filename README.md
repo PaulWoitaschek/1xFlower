@@ -10,7 +10,7 @@ The pond practices the spelling. Each word is a water lily. The child sees a pic
 
 The orchard practices English words. Each word is a fruit tree. The first word list is "Travelling" from the school book. At first the child sees an English word, hears it, and chooses the German meaning from four. When the tree has grown, the child sees the German meaning and chooses the English word. At the highest levels the child types the English text on the keyboard of the game. A picture shows the word where there is one, but never beside the English word that the child must understand. The child hears each word once after the answer, when the sound is on. A recorded British voice reads the words of the lists, and the voice of the browser reads the own words when the browser has an English voice. Without such a voice, the game still works. A wrong choice wilts the tree and the word comes back soon. A wrong text gets a second try, and the page shows how far the text is right, but not the solution. A tree that grows to the fruit brings animals to the orchard. The child can drop groups of words, switch the typing off, and add the own words from school as "apple = Apfel". The orchard can ask only these words.
 
-The market teaches 200 French words at five stalls. Customers show new words before asking for them. The child taps pictures, packs a basket, and later chooses the French word. The market uses a French browser voice when available. It works without sound too. See [spec/wochenmarkt.md](spec/wochenmarkt.md).
+The market teaches 200 French words at five stalls. Customers show new words before asking for them. The child taps pictures, packs a basket, and later chooses the French word. Juliette reads the French words and requests from recordings that work offline. If a clip cannot be loaded, the game tries the device voice. It works without sound too. See [spec/wochenmarkt.md](spec/wochenmarkt.md).
 
 The star in the header opens the stars of the child. Each day with 10, 30 and 50 tasks brings a star, in all five games together, and the sheet shows the stars of the last two weeks, the days in a row and what blooms. Under "Für Eltern" the parents see the last seven days, the tasks of each day, what blooms over time, the rows of the multiplication and the division, and the tasks that go wrong most often. The game keeps each day in a diary from the first answer after this change, for about a year.
 
@@ -20,7 +20,7 @@ The child can earn media time with the time of practice in the pond. The media t
 
 Play it at https://1xflower.woitaschek.de/.
 
-The page is an app named 1xFlower. The browser can add it to the home screen, and it starts without internet. The app starts in fullscreen, and on a tablet, with at least 600px on its short side, it stays in landscape. Safari on the iPad cannot lock the orientation. At the first visit a service worker keeps all files on the device, the recordings too, about 15 MB. A new version loads in the background and comes with the next start of the game.
+The page is an app named 1xFlower. The browser can add it to the home screen, and it starts without internet. The app starts in fullscreen, and on a tablet, with at least 600px on its short side, it stays in landscape. Safari on the iPad cannot lock the orientation. At the first visit a service worker keeps all files on the device, the recordings too, about 22 MB. A new version loads in the background and comes with the next start of the game.
 
 ## Development
 
@@ -32,7 +32,7 @@ You need Node.js. CI uses version 26.
 - `npm run e2e` builds the page and plays it in a browser. Run `npx playwright install chromium` one time before.
 - `npm run typecheck` checks the types.
 - `npm run format` formats all files.
-- `node scripts/record.ts` records the fixed texts of the pond and the orchard, see below.
+- `node scripts/record.ts` records the fixed texts of the pond, orchard and market, see below.
 - `node scripts/icons.ts` draws the icons of the app as PNG from `public/icon.svg`.
 
 ## Structure
@@ -50,7 +50,7 @@ You need Node.js. CI uses version 26.
 
 The voices come from [ElevenLabs](https://elevenlabs.io/). The recordings lie in `public/voice`, so the page needs no key and no server. Do not change them by hand.
 
-After a change to the recorded word lists of the pond or orchard, run `node scripts/record.ts`. The script records each text that is missing and removes each file that no text needs any more, so a run costs only the new texts. A unit test fails when a recording is missing or left over.
+After a change to the recorded word lists of the pond, orchard or market, run `node scripts/record.ts`. The script records each text that is missing and removes each file that no text needs any more, so a run costs only the new texts. A unit test fails when a recording is missing or left over.
 
 - The script needs a key of ElevenLabs as `ELEVEN_KEY=...` in the file `secret.env`. Git does not see this file. The key needs the right "Text to Speech".
 - `node scripts/record.ts --redo Kind` records one text again, when the voice says it wrong. Give the text as it stands in the game.

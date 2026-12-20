@@ -3,6 +3,7 @@ import { dayOf } from "../rules/garden";
 import {
   FRENCH,
   frenchPair,
+  headword,
   GROUPS,
   type FrenchGroup,
 } from "../rules/lists/french";
@@ -21,7 +22,7 @@ import { $, mk } from "./dom";
 import { haptic } from "./haptics";
 import { confetti } from "./particles";
 import { sfx } from "./sound";
-import { canSay, say } from "./speech";
+import { say } from "./speech";
 import { garden, save, sess, store } from "./state";
 
 interface Hooks {
@@ -34,6 +35,7 @@ let hooks: Hooks;
 let order: Order;
 let helped = false;
 let packed = 0;
+let lastSpoken = 0;
 const market = () => marketOf(garden);
 const today = () => dayOf(Date.now());
 const guestAt = [0, 2, 5, 8, 12, 17, 25, 40, 65, 100];
@@ -44,6 +46,7 @@ export function newMarketTask() {
   sess.cur = word.fr;
   order = orderFor(m, word);
   packed = 0;
+  lastSpoken = 0;
   helped = false;
   const { kind, prompt, choices } = order;
   const stall = stallFor(word);
@@ -99,8 +102,8 @@ function renderLevel() {
 }
 
 function speakOrder() {
-  const text = order.prompt;
-  if (canSay(text, "fr")) say([text], 0.85, "fr");
+  lastSpoken = performance.now();
+  say([order.prompt], 0.85, "fr");
 }
 
 function highlight() {
@@ -182,12 +185,15 @@ function complete() {
   $("marketMessage").textContent =
     frenchPair(order.word.fr) +
     (result ? " · " + (helped ? "Mit Tipp " : "") + "+" + result.points : "");
-  if (store.sound && result && canSay(order.word.fr, "fr"))
-    say([order.word.fr.split(" / ")[0]], 0.85, "fr");
+  if (store.sound && result) say([headword(order.word)], 0.85, "fr");
   sfx(celebration ? "fanfare" : result ? "good" : "tap");
   haptic(celebration ? "bloom" : result ? "good" : "tap");
   if (celebration) confetti();
-  hooks.next(celebration ? 2400 : result ? 1750 : 1100);
+  // A fast tap on a highlighted crate should still let the word finish.
+  const discovery = lastSpoken
+    ? Math.max(1100, lastSpoken + 1750 - performance.now())
+    : 1100;
+  hooks.next(celebration ? 2400 : result ? 1750 : discovery);
 }
 
 export function marketSummary() {
@@ -284,12 +290,7 @@ export function renderMarket() {
 export function buildMarket(h: Hooks) {
   hooks = h;
   $("marketTip").onclick = tip;
-  $("listenFr").onclick = () => {
-    if (canSay(order.prompt, "fr")) speakOrder();
-    else
-      $("marketMessage").textContent =
-        "Keine französische Stimme verfügbar. Du kannst mitlesen.";
-  };
+  $("listenFr").onclick = speakOrder;
   $("unpack").onclick = () => {
     if (sess.phase !== "ask" || !packed) return;
     packed--;

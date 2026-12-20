@@ -32,7 +32,7 @@ Die Wahl bleibt auf dem Gerät gespeichert. Mit der Zeit kommen bis zu zehn Tier
 
 Vier Punkte neben dem Thema zeigen den Lernstand des jeweiligen Worts.
 
-Die Stimme des Browsers liest Französisch vor, wenn der Ton an und eine französische Stimme verfügbar ist. Mit „Hören“ kann das Kind den Auftrag wiederholen. Alle Aufgaben sind auch ohne Ton spielbar.
+Bei eingeschaltetem Ton liest Juliette die Wörter und Aufträge auf Französisch vor. Ihre Aufnahmen sind nach dem ersten vollständigen Laden auch offline verfügbar. Falls eine Aufnahme fehlt, versucht das Spiel, den Text mit der französischen Stimme des Geräts vorzulesen. Mit „Hören“ kann das Kind den Auftrag wiederholen. Alle Aufgaben sind auch ohne Ton spielbar.
 
 ## Fortschritt
 

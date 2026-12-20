@@ -116,11 +116,11 @@ Damit das Kind nichts vergisst, bekommen Blüten Durst.
 
 - Ton, Musik und Vibration kann man einzeln an- und ausschalten.
 - Ein Knopf schaltet das Vollbild an und aus.
-- Teich und Obstwiese lesen Wörter vor.
+- Teich, Obstwiese und Wochenmarkt lesen Wörter vor.
   - Der Teich liest **immer** vor, auch wenn der Ton aus ist.
     Das Kind muss das Wort hören, um es zu schreiben.
     Der Schalter „Ton“ macht im Teich nur die Geräusche stumm.
-  - Die Obstwiese liest nur vor, wenn der Ton an ist.
+  - Obstwiese und Wochenmarkt lesen automatisch vor, wenn der Ton an ist.
   - Der Browser spielt erst nach dem ersten Tippen Ton ab.
     Startet das Spiel im Teich, liest die Stimme das erste Wort
     beim ersten Tippen vor.
@@ -128,4 +128,3 @@ Damit das Kind nichts vergisst, bekommen Blüten Durst.
     Die Aufnahmen liegen mit im Spiel. Es braucht kein Internet dafür.
   - Die eigenen Wörter des Kindes liest die Stimme des Browsers vor.
     Manche Browser haben keine deutsche oder englische Stimme.
-- Der Wochenmarkt nutzt die französische Stimme des Geräts, wenn eine vorhanden ist.

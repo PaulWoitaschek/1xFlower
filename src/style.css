@@ -316,16 +316,18 @@ h1 span {
   outline-offset: 1px;
 }
 @container (max-width: 350px) {
+  /* Let the week total wrap within its column, keeping the days beside it
+     even with wide fallback fonts. */
   .mstrip .mweek {
+    flex: 1 1 0;
     font-size: 0.75rem;
+    line-height: 1.15;
+    text-wrap: balance;
   }
   .mstrip .mweek b {
     font-size: 1rem;
   }
   .mstrip .mdays {
-    flex: 1 1 120px;
-    min-width: 0;
-    justify-content: flex-end;
     gap: 2px;
   }
   .mstrip .mdays i {

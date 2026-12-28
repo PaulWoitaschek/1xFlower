@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayOf, freshGarden } from "./garden";
 import {
+  adjustGoal,
   clockBack,
   DAILY,
   DAILY_MAX,
@@ -14,19 +15,23 @@ import {
   freshMedia,
   IDLE_MS,
   mediaOf,
+  modeTime,
   monday,
-  nextWord,
+  nextTask,
   practice,
+  practiced,
+  selectedModes,
   setDaily,
   tick,
   toFull,
+  toggleMode,
   touch,
   unblock,
   validPin,
   WEEK_MAX,
   weekMinutes,
   weekRoom,
-  WORD_MS,
+  TASK_MS,
   type Media,
 } from "./media";
 
@@ -116,7 +121,8 @@ describe("practice", () => {
     expect(practice(m, 10 * MIN, MON)).toBe(4);
     expect(practice(m, 10 * MIN, MON)).toBe(3);
     expect(practice(m, 10 * MIN, MON)).toBe(0);
-    expect(m.days[MON]).toEqual({ ms: 35 * MIN, min: 9 });
+    expect(m.days[MON]).toMatchObject({ ms: 35 * MIN, min: 9 });
+    expect(modeTime(m, MON, "pond")).toBe(35 * MIN);
     expect(weekMinutes(m, MON)).toBe(9);
   });
 
@@ -161,6 +167,95 @@ describe("practice", () => {
   });
 });
 
+describe("daily practice by game", () => {
+  function gardenAndMarket() {
+    const m = freshMedia();
+    toggleMode(m, "garden");
+    toggleMode(m, "pond");
+    toggleMode(m, "market");
+    return m;
+  }
+
+  it("counts only selected games and rounds down after combining their capped times", () => {
+    const m = gardenAndMarket();
+    expect(m.goals).toEqual({ garden: 10, market: 10 });
+    expect(practice(m, 30 * MIN, MON, "pond")).toBe(0);
+    expect(m.days[MON]).toBeUndefined();
+    expect(m.latest).toBe(0);
+    expect(practice(m, 20 * MIN, MON, "garden")).toBe(4);
+    expect(fill(m, MON)).toBe(0.5);
+    expect(toFull(m, MON)).toBe(10);
+    expect(dayFull(m, MON)).toBe(false);
+    expect(practice(m, 10 * MIN - 1, MON, "market")).toBe(4);
+    expect(practice(m, 1, MON, "market")).toBe(1);
+    expect(dayFull(m, MON)).toBe(true);
+    expect(practiced(m, MON)).toBe(20);
+    expect(m.days[MON].ms).toBe(30 * MIN);
+    expect(practiced(m, MON + 1)).toBe(0);
+  });
+
+  it("moves minutes without changing the daily total or dropping a game", () => {
+    const m = gardenAndMarket();
+    adjustGoal(m, "garden", 1);
+    adjustGoal(m, "market", -1);
+    expect(m.goals).toEqual({ garden: 12, market: 8 });
+    for (let i = 0; i < 10; i++) adjustGoal(m, "garden", 1);
+    expect(m.goals).toEqual({ garden: 19, market: 1 });
+    adjustGoal(m, "market", -1);
+    adjustGoal(m, "pond", 1);
+    expect(m.goals).toEqual({ garden: 19, market: 1 });
+    toggleMode(m, "garden");
+    toggleMode(m, "market");
+    adjustGoal(m, "market", -1);
+    expect(m.goals).toEqual({ market: 20 });
+  });
+
+  it("shares odd totals in whole minutes and supports all five games", () => {
+    const m = gardenAndMarket();
+    setDaily(m, 15);
+    expect(m.goals).toEqual({ garden: 8, market: 7 });
+    for (const mode of ["pond", "orchard", "farm"] as const)
+      toggleMode(m, mode);
+    setDaily(m, 5);
+    expect(selectedModes(m)).toHaveLength(5);
+    for (const mode of selectedModes(m)) {
+      expect(m.goals[mode]).toBe(1);
+      practice(m, 2 * MIN, MON, mode);
+    }
+    expect(m.days[MON].min).toBe(DAY_MAX);
+  });
+
+  it("keeps earlier fill levels and earned minutes when the goals change", () => {
+    const m = gardenAndMarket();
+    practice(m, 24 * MIN, MON, "garden");
+    practice(m, 10 * MIN, MON + 1, "market");
+    toggleMode(m, "market");
+    expect(fill(m, MON, MON + 1)).toBe(0.5);
+    expect(dayFull(m, MON, MON + 1)).toBe(false);
+    expect(practice(m, 10 * MIN, MON + 1, "garden")).toBe(0);
+    expect(practice(m, 10 * MIN, MON + 1, "garden")).toBe(5);
+    expect(weekMinutes(m, MON + 1)).toBe(13);
+  });
+
+  it("attributes older totals to the pond without losing or doubling minutes", () => {
+    const garden = freshGarden();
+    garden.media = {
+      daily: 15,
+      latest: MON,
+      days: { [MON]: { min: 3, ms: 5 * MIN } },
+    } as Media;
+    const m = mediaOf(garden);
+    expect(m.goals).toEqual({ pond: 15 });
+    toggleMode(m, "garden");
+    expect(modeTime(m, MON, "garden")).toBe(0);
+    expect(modeTime(m, MON, "pond")).toBe(5 * MIN);
+    expect(practice(m, 8 * MIN, MON, "garden")).toBe(4);
+    expect(modeTime(m, MON, "pond")).toBe(5 * MIN);
+    expect(practice(m, 2 * MIN, MON, "pond")).toBe(2);
+    expect(m.days[MON].min).toBe(9);
+  });
+});
+
 describe("the fill of a day", () => {
   it("fills with the part of the daily practice, and is full with it", () => {
     const m = freshMedia();
@@ -189,10 +284,10 @@ describe("the fill of a day", () => {
 });
 
 describe("the clock", () => {
-  it("runs from the word until the next word", () => {
+  it("runs from the task until the next task", () => {
     const c = freshClock(0);
     tick(c, 0, true);
-    nextWord(c, 0);
+    nextTask(c, 0);
     expect(tick(c, 5000, true)).toBe(5000);
     touch(c, 5000);
     expect(tick(c, 15_000, true)).toBe(10_000);
@@ -201,31 +296,31 @@ describe("the clock", () => {
   it("stops after a while without a tap and runs on with the next tap", () => {
     const c = freshClock(0);
     tick(c, 0, true);
-    nextWord(c, 0);
+    nextTask(c, 0);
     expect(tick(c, 60_000, true)).toBe(IDLE_MS);
     expect(tick(c, 70_000, true)).toBe(0);
     touch(c, 70_000);
     expect(tick(c, 75_000, true)).toBe(5000);
   });
 
-  it("counts a word at most two minutes", () => {
+  it("counts a task at most two minutes", () => {
     const c = freshClock(0);
     tick(c, 0, true);
-    nextWord(c, 0);
+    nextTask(c, 0);
     let sum = 0;
     for (let t = 10_000; t <= 300_000; t += 10_000) {
       sum += tick(c, t, true);
       touch(c, t);
     }
-    expect(sum).toBe(WORD_MS);
-    nextWord(c, 300_000);
+    expect(sum).toBe(TASK_MS);
+    nextTask(c, 300_000);
     expect(tick(c, 305_000, true)).toBe(5000);
   });
 
-  it("stands while something covers the pond", () => {
+  it("stands while something covers the task", () => {
     const c = freshClock(0);
     tick(c, 0, true);
-    nextWord(c, 0);
+    nextTask(c, 0);
     expect(tick(c, 3000, false)).toBe(3000);
     expect(tick(c, 10_000, true)).toBe(0);
     touch(c, 10_000);
@@ -246,6 +341,15 @@ describe("setDaily", () => {
 });
 
 describe("mediaOf", () => {
+  it("falls back to the pond if a backup has an unusable split", () => {
+    const garden = freshGarden();
+    const media = mediaOf(garden);
+    for (const goals of [{}, { garden: 8 }, { pond: -1, market: 21 }]) {
+      media.goals = goals;
+      expect(mediaOf(garden).goals).toEqual({ pond: DAILY });
+    }
+  });
+
   it("gives a media time with a goal in words the daily practice", () => {
     const garden = freshGarden();
     garden.media = {

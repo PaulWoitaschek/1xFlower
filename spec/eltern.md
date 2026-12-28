@@ -46,8 +46,8 @@ Vier Kacheln, jede mit dem Wert der Woche davor zum Vergleich:
 
 - Die Medienzeit ist von Anfang an an, mit der PIN 0000.
   Ein Hinweis bittet die Eltern, eine eigene PIN zu wählen.
-- Sie blättern durch die Wochen und sehen für jeden Tag die Übungszeit im Teich und die verdiente Medienzeit.
-- Sie stellen die Übungszeit am Tag ein.
+- Sie blättern durch die Wochen und sehen für jeden Tag die Übungszeit in den gewählten Bereichen und die verdiente Medienzeit.
+- Mit der PIN stellen sie das Tagesziel ein und verteilen die Übungsminuten auf einen oder mehrere Bereiche.
 
 Alles dazu steht in [medienzeit.md](medienzeit.md).
 

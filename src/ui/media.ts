@@ -7,9 +7,11 @@ import {
   fill,
   freshClock,
   mediaOf,
+  modeTime,
   monday,
-  nextWord,
+  nextTask,
   practice,
+  selectedModes,
   tick,
   toFull,
   touch,
@@ -19,15 +21,22 @@ import {
   weekMinutes,
   type Media,
 } from "../rules/media";
+import type { Mode } from "../rules/storage";
 import { $, mk, reduce } from "./dom";
 import { haptic } from "./haptics";
 import { sfx } from "./sound";
 import { garden, save, store } from "./state";
 
-// The PIN of the parents. It protects
-// the daily practice and the loading of a backup. The child chooses the words
-// of the pond alone: the time counts, not the words. After the PIN the parents
-// have some minutes without asking again.
+export const PRACTICE_NAMES: Record<Mode, string> = {
+  garden: "1×1-Garten",
+  farm: "Teilen",
+  pond: "Rechtschreibung",
+  orchard: "Englisch",
+  market: "Französisch",
+};
+
+// The parents' PIN protects the practice goals and the loading of a backup.
+// After the PIN the parents have some minutes without asking again.
 
 /** the time after the PIN without asking again */
 export const UNLOCK_MS = 5 * 60_000;
@@ -142,32 +151,42 @@ export function initPin() {
 
 const today = () => dayOf(Date.now());
 
-// The clock of practice in the pond. `running` says whether the pond shows a
-// word that nothing covers. Each tap or key, each new word and each change of
-// the page ticks the clock, and a timer ticks it every few seconds.
+// Charge the elapsed interval to the game that was visible at its start.
 const clock = freshClock(Date.now());
+let previousMode = store.mode ?? "garden";
+let unsaved = false;
 let running = () => false;
 /** the time between two ticks of the timer */
 const TICK_MS = 5000;
 
 function tock(persist = false) {
   const now = Date.now();
-  const ms = tick(clock, now, running());
-  if (!ms) return;
+  const mode = previousMode;
+  previousMode = store.mode ?? "garden";
   const media = mediaOf(garden);
-  const t = today();
-  const full = dayFull(media, t);
-  const gain = practice(media, ms, t);
-  if (persist || gain) save();
-  if (gain) gained(gain);
-  else renderStrip();
-  if (!full && dayFull(media, t)) dayFilled();
+  const ms = tick(clock, now, running() && !!media.goals[previousMode]);
+  if (ms) {
+    const t = today();
+    const full = dayFull(media, t);
+    const gain = practice(media, ms, t, mode);
+    unsaved = true;
+    if (gain) {
+      persist = true;
+      gained(gain);
+    } else renderStrip();
+    if (!full && dayFull(media, t)) dayFilled();
+  }
+  // A tap may have counted the last interval just before opening a sheet.
+  if (persist && unsaved) {
+    save();
+    unsaved = false;
+  }
 }
 
-/** the pond shows a new word */
-export function wordShown() {
+/** the game shows a new task */
+export function taskShown() {
   tock();
-  nextWord(clock, Date.now());
+  nextTask(clock, Date.now());
 }
 
 export function initClock(isRunning: () => boolean) {
@@ -179,13 +198,17 @@ export function initClock(isRunning: () => boolean) {
   // capture: the tick comes before a tap can open a sheet
   document.addEventListener("pointerdown", active, true);
   document.addEventListener("keydown", active, true);
+  // Pause and resume immediately when a sheet opens or closes between ticks.
+  const sheets = new MutationObserver(() => tock(true));
+  for (const sheet of document.querySelectorAll(".overlay"))
+    sheets.observe(sheet, { attributeFilter: ["hidden"] });
   document.addEventListener("visibilitychange", () => tock(true));
   addEventListener("pagehide", () => tock(true));
   setInterval(() => tock(true), TICK_MS);
 }
 
 /** what today brings and what it still needs, in a line for the child */
-export function todayText(media: Media, t: number): string {
+export function todayText(media: Media, t: number, mode?: Mode): string {
   if (clockBack(media, t)) return "Die Uhr des Geräts stimmt nicht.";
   if (!weekRoom(media, t))
     return "Deine Woche ist voll! Ab Montag gibt es wieder Minuten.";
@@ -197,20 +220,29 @@ export function todayText(media: Media, t: number): string {
       " Min."
     );
   }
-  return (
+  const today =
     "Heute: " +
     (media.days[t]?.min || 0) +
     " von " +
     dayCap(media, t) +
-    " Min. · noch " +
-    toFull(media, t) +
-    " Min. üben"
-  );
+    " Min.";
+  const left = toFull(media, t);
+  const modes = selectedModes(media);
+  if (mode && modes.length > 1) {
+    const remaining = (m: Mode) =>
+      media.goals[m]! - modeTime(media, t, m) / 60_000;
+    const here = Math.ceil(remaining(mode));
+    if (here > 0)
+      return today + " · hier noch " + Math.min(here, left) + " Min.";
+    const next = modes.find((m) => remaining(m) > 0);
+    if (next) return today + " · Weiter mit " + PRACTICE_NAMES[next];
+  }
+  return today + " · noch " + left + " Min. üben";
 }
 
 const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-// 7 fields from Monday to Sunday. The practice in the pond fills the field of
+// 7 fields from Monday to Sunday. The practice fills the field of
 // its day until the daily practice, so the child sees why a long day stops
 // bringing minutes and a new day brings more.
 export function weekFields(media: Media, t: number): HTMLElement {
@@ -219,7 +251,7 @@ export function weekFields(media: Media, t: number): HTMLElement {
   box.setAttribute("aria-label", "Tage mit Übung");
   DAYS.forEach((name, i) => {
     const day = mon + i;
-    const level = fill(media, day);
+    const level = fill(media, day, t);
     const full = level === 1;
     const field = mk(
       "i",
@@ -239,16 +271,16 @@ export function weekFields(media: Media, t: number): HTMLElement {
 
 let stripKey = "";
 
-// The media time in the pond: the minutes and the days of this
-// week, and what today brings.
+// Show the strip only in games that count towards today's reward.
 export function renderStrip() {
   const strip = $("mstrip");
-  const on = mediaOn() && store.mode === "pond";
+  const media = mediaOf(garden);
+  const mode = store.mode ?? "garden";
+  const on = mediaOn() && !!media.goals[mode];
   strip.hidden = !on;
   if (!on) return;
-  const media = mediaOf(garden);
   const t = today();
-  const hint = todayText(media, t);
+  const hint = todayText(media, t, mode);
   const key = [
     weekMinutes(media, t),
     t,

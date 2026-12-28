@@ -78,7 +78,7 @@ Offene Seerosen locken Tiere an den Teich.
 
 ## Medienzeit
 
-Die Zeit im Teich bringt Medienzeit.
+Am Anfang zählt nur die Zeit im Teich für die Medienzeit. Eltern können die Auswahl ändern.
 Über dem Wort zeigt ein Streifen die Medienzeit und die Tage dieser Woche
 und was heute noch geht, zum Beispiel „Heute: 6 von 9 Min. · noch 5 Min. üben“.
 Alles dazu steht in [medienzeit.md](medienzeit.md).

@@ -246,3 +246,130 @@ test("loading a backup needs the PIN", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.locator("#pin")).toBeHidden();
 });
+
+test("parents split the daily goal between the garden and French with their PIN", async ({
+  page,
+}) => {
+  await pondWith(page, "1234", { daily: 20, days: {}, latest: 0 });
+  await page.locator("#starBtn").click();
+  await page.getByText("Für Eltern").click();
+  const choices = page.getByRole("group", { name: "Übungszeit aufteilen" });
+  const garden = choices.getByRole("button", {
+    name: /Garten/,
+    pressed: false,
+  });
+  const pond = choices.getByRole("button", { name: /Teich/ });
+  const french = choices.getByRole("button", { name: /Wochenmarkt/ });
+  await expect(pond).toBeDisabled();
+  await garden.click();
+  await enterPin(page, "9999");
+  await page.locator("#pinCancel").click();
+  await expect(garden).toBeVisible();
+  await garden.click();
+  await enterPin(page, "1234");
+  await pond.click();
+  await french.click();
+  const amounts = choices.locator(".smminutes");
+  await expect(amounts).toHaveText(["10 Min.", "10 Min."]);
+  const more = choices.getByRole("button", {
+    name: /Eine Minute mehr für 1×1/,
+  });
+  await more.click();
+  await expect(more).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(amounts).toHaveText(["12 Min.", "8 Min."]);
+  await expect(page.locator(".smgoal")).toHaveText("20 Min.");
+  await expect(page.locator(".smedia .smeter b")).toHaveText([
+    "0 von 12 Min.",
+    "0 von 8 Min.",
+  ]);
+  await page.locator("#starClose").click();
+  await expect(page.locator("#mstrip")).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#mstrip")).toBeHidden();
+  await page.locator("#modeGarden").click();
+  await expect(page.locator("#mstrip")).toContainText("hier noch 12 Min.");
+  await page.locator("#modeMarket").click();
+  await expect(page.locator("#mstrip")).toContainText("hier noch 8 Min.");
+  await page.locator("#starBtn").click();
+  await page.getByText("Für Eltern").click();
+  await expect(amounts).toHaveText(["12 Min.", "8 Min."]);
+  await expect(french).toHaveAttribute("aria-pressed", "true");
+});
+
+function savedPractice(page: Page) {
+  return page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("einmaleins-garten-v2")!);
+    const media = saved.data.a.media;
+    return media.days[media.latest].byMode;
+  });
+}
+
+test("only each game's share counts, including across switches, sheets and reloads", async ({
+  page,
+}) => {
+  await pondWith(page, "1234", {
+    daily: 5,
+    goals: { garden: 1, market: 4 },
+    days: {},
+    latest: 0,
+  });
+  const strip = page.locator("#mstrip");
+  await page.clock.runFor(20_000);
+  await page.locator("#modeGarden").click();
+  await page.clock.runFor(12_000);
+  await page.locator("#starBtn").click();
+  await page.clock.runFor(30_000);
+  expect(await savedPractice(page)).toEqual({ garden: 12_000 });
+  await page.locator("#starClose").click();
+  await page.clock.runFor(8_000);
+  await page.locator("#modeMarket").click();
+  await page.clock.runFor(20_000);
+  await page.locator("#modeGarden").click();
+  await expect(strip).toContainText("Heute: 1 von 9 Min.");
+  for (let i = 0; i < 4; i++) {
+    await page.clock.runFor(20_000);
+    await strip.click();
+  }
+  await expect(strip).toContainText(
+    "Heute: 2 von 9 Min. · Weiter mit Französisch",
+  );
+  expect(await savedPractice(page)).toEqual({
+    garden: 100_000,
+    market: 20_000,
+  });
+  await page.reload();
+  await expect(strip).toContainText("Weiter mit Französisch");
+  await page.locator("#modeMarket").click();
+  for (let i = 0; i < 2; i++) {
+    await page.clock.runFor(20_000);
+    await strip.click();
+  }
+  await expect(strip).toContainText("Heute: 3 von 9 Min. · hier noch 3 Min.");
+  await page.locator("#starBtn").click();
+  await expect(page.locator(".smedia .smeter b")).toHaveText([
+    "1 von 1 Min. ✓",
+    "1 von 4 Min.",
+  ]);
+});
+
+test("the strip fits above the tasks in every selected game on a small tablet", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
+  await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
+  await pondWith(page, "1234", {
+    daily: 20,
+    goals: { garden: 4, farm: 4, pond: 4, orchard: 4, market: 4 },
+    days: { [Date.UTC(2026, 11, 7) / 86_400_000]: { min: 10 } },
+    latest: 0,
+  });
+  for (const mode of ["Garden", "Farm", "Pond", "Orchard", "Market"]) {
+    await page.locator("#mode" + mode).click();
+    await expect(page.locator("#mstrip")).toBeVisible();
+    const overflow = await page
+      .locator(".play")
+      .evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(overflow, mode).toBe(0);
+  }
+});

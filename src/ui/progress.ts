@@ -18,6 +18,7 @@ import {
 } from "../rules/diary";
 import { divKey } from "../rules/farm";
 import {
+  adjustGoal,
   clockBack,
   DAILY_MAX,
   DAY_MAX,
@@ -26,13 +27,24 @@ import {
   DAILY_STEP,
   DEFAULT_PIN,
   mediaOf,
+  modeTime,
   monday,
-  WEEK_MAX,
+  selectedModes,
   setDaily,
+  toggleMode,
   unblock,
+  WEEK_MAX,
   weekMinutes,
 } from "../rules/media";
-import { choosePin, mediaOn, todayText, weekFields, withPin } from "./media";
+import {
+  choosePin,
+  mediaOn,
+  PRACTICE_NAMES,
+  renderStrip,
+  todayText,
+  weekFields,
+  withPin,
+} from "./media";
 import { orchardOf, orchardWords } from "../rules/orchard";
 import { FRENCH, frenchPair } from "../rules/lists/french";
 import { pairText } from "./orchard";
@@ -192,18 +204,29 @@ function mediaWeek(t: number, details: boolean) {
     content.replaceChildren(total);
     if (details || start !== current) {
       content.append(
-        mk("span", "shint", "Minuten im Teich · + verdiente Medienzeit"),
+        mk("span", "shint", "Übungsminuten · + verdiente Medienzeit"),
         mediaDays(t, start),
       );
     } else {
       content.append(weekFields(media, t));
 
-      const now = mk("div", "smlab");
-      now.append(
-        mk("span", null, "Heute im Teich"),
-        mk("b", null, minutes(media.days[t]?.ms || 0)),
-      );
-      content.append(now, mk("p", "smtip", todayText(media, t)));
+      content.append(mk("p", "smtip", todayText(media, t)));
+      const modes = selectedModes(media);
+      for (const mode of modes) {
+        const goal = media.goals[mode]!;
+        const done = Math.min(goal, modeTime(media, t, mode) / 60_000);
+        const name =
+          mode === "pond" && modes.length === 1
+            ? "Heute im Teich"
+            : PRACTICE_NAMES[mode];
+        const amount =
+          Math.floor(done) +
+          " von " +
+          goal +
+          " Min." +
+          (done === goal ? " ✓" : "");
+        content.append(meter(mode, name, amount, done / goal));
+      }
     }
   }
   prev.onclick = () => show(start - 7);
@@ -232,9 +255,9 @@ function mediaPart() {
     mk(
       "p",
       "shint",
-      "Jeder Tag hat ein Feld. Die Übung im Teich füllt es. Ein volles Feld bringt " +
+      "Jeder Tag hat ein Feld. Wenn du alle Balken füllst, bekommst du " +
         DAY_MAX +
-        " Min., und dann gibt es an diesem Tag nichts mehr. Morgen gibt es ein neues Feld. In einer Woche gibt es höchstens " +
+        " Min. Morgen gibt es ein neues Feld. In einer Woche gibt es höchstens " +
         WEEK_MAX +
         " Min.",
     ),
@@ -273,6 +296,18 @@ function weekPart() {
   return part;
 }
 
+function meter(mode: Mode, name: string, value: string, fraction: number) {
+  const box = mk("div", "smeter");
+  const label = mk("div", "smlab");
+  label.append(mk("span", null, name), mk("b", null, value));
+  const bar = mk("div", "sbar");
+  const fill = mk("i", "c-" + mode);
+  fill.style.width = fraction * 100 + "%";
+  bar.append(fill);
+  box.append(label, bar);
+  return box;
+}
+
 // What blooms in the garden, on the farm, in the pond and in the orchard.
 function canPart() {
   const part = mk("section", "spart");
@@ -287,18 +322,14 @@ function canPart() {
   };
   for (const mode of MODES) {
     const total = Math.max(totals[mode], done[mode]);
-    const meter = mk("div", "smeter");
-    const label = mk("div", "smlab");
-    label.append(
-      mk("span", null, NAMES[mode]),
-      mk("b", null, done[mode] + " von " + total + " " + WHAT[mode]),
+    part.append(
+      meter(
+        mode,
+        NAMES[mode],
+        done[mode] + " von " + total + " " + WHAT[mode],
+        total ? done[mode] / total : 0,
+      ),
     );
-    const bar = mk("div", "sbar");
-    const fill = mk("i", "c-" + mode);
-    fill.style.width = (total ? (done[mode] / total) * 100 : 0) + "%";
-    bar.append(fill);
-    meter.append(label, bar);
-    part.append(meter);
   }
   return part;
 }
@@ -368,12 +399,22 @@ function mediaParent() {
     );
   const t = today();
   const media = mediaOf(garden);
-  const change = (fn: () => void) => () =>
+  const change = (fn: () => void) => (event: MouseEvent) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const top = button.getBoundingClientRect().top;
     withPin(() => {
       fn();
       save();
+      renderStrip();
       renderStars();
+      // The child's progress bars above this section may have changed height.
+      const updated = document.getElementById(button.id);
+      if (updated) {
+        $("stars").scrollTop += updated.getBoundingClientRect().top - top;
+        updated.focus({ preventScroll: true });
+      }
     });
+  };
 
   part.append(mediaWeek(t, true));
 
@@ -394,20 +435,74 @@ function mediaParent() {
 
   const daily = mk("div", "row smrow");
   const less = mk("button", "btn", "−");
+  less.id = "dailyLess";
   less.setAttribute("aria-label", "Weniger Übungszeit");
   less.disabled = media.daily <= DAILY_MIN;
   less.onclick = change(() => setDaily(media, media.daily - DAILY_STEP));
   const more = mk("button", "btn", "+");
+  more.id = "dailyMore";
   more.setAttribute("aria-label", "Mehr Übungszeit");
   more.disabled = media.daily >= DAILY_MAX;
   more.onclick = change(() => setDaily(media, media.daily + DAILY_STEP));
   daily.append(
-    mk("span", "smlabel", "Übung am Tag:"),
+    mk("span", "smlabel", "Tagesziel"),
     less,
     mk("b", "smgoal", media.daily + " Min."),
     more,
   );
   part.append(daily);
+
+  const choices = mk("div", "smchoices");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-label", "Übungszeit aufteilen");
+  const count = selectedModes(media).length;
+  for (const mode of MODES) {
+    const goal = media.goals[mode];
+    const row = mk("div", "smchoice");
+    const pick = mk("button", "smpick");
+    pick.id = "practice-" + mode;
+    const label = mk("span");
+    label.append(
+      mk("b", null, mode === "garden" ? "1×1" : PRACTICE_NAMES[mode]),
+      mk("small", null, NAMES[mode]),
+    );
+    pick.append(label);
+    pick.setAttribute("aria-pressed", String(!!goal));
+    pick.disabled = !!goal && count === 1;
+    pick.onclick = change(() => toggleMode(media, mode));
+    row.append(pick);
+    if (goal && count === 1) {
+      row.append(mk("b", "smminutes", goal + " Min."));
+    } else if (goal) {
+      const minus = mk("button", "btn", "−");
+      minus.id = "less-" + mode;
+      minus.setAttribute(
+        "aria-label",
+        "Eine Minute weniger für " + PRACTICE_NAMES[mode],
+      );
+      minus.disabled = goal === 1;
+      minus.onclick = change(() => adjustGoal(media, mode, -1));
+      const plus = mk("button", "btn", "+");
+      plus.id = "more-" + mode;
+      plus.setAttribute(
+        "aria-label",
+        "Eine Minute mehr für " + PRACTICE_NAMES[mode],
+      );
+      plus.disabled = goal === media.daily - count + 1;
+      plus.onclick = change(() => adjustGoal(media, mode, 1));
+      row.append(minus, mk("b", "smminutes", goal + " Min."), plus);
+    }
+    choices.append(row);
+  }
+  part.append(
+    mk("b", "smlabel", "Übungszeit aufteilen"),
+    mk(
+      "p",
+      "shint",
+      "Wählt die Bereiche, die zählen. Ändert ihr die Auswahl oder das Tagesziel, wird die Zeit gleichmäßig verteilt. Mit − und + verschiebt ihr einzelne Minuten.",
+    ),
+    choices,
+  );
 
   const pin = mk("button", "btn", "PIN ändern");
   pin.onclick = () => withPin(() => choosePin(renderStars));
@@ -415,13 +510,13 @@ function mediaParent() {
     mk(
       "p",
       "shint",
-      "Es zählt die Zeit im Teich, auf diesem Gerät. " +
+      "Pro Bereich zählt höchstens die eingestellte Zeit. Zusammen bringen " +
         media.daily +
-        " Min. Übung bringen " +
+        " Min. Übung " +
         DAY_MAX +
-        " Min. Medienzeit, weniger Übung ihren Teil. Mehr Übung am selben Tag bringt nichts mehr. Eine Woche bringt höchstens " +
+        " Min. Medienzeit, weniger Übung entsprechend weniger. Pro Woche gibt es höchstens " +
         WEEK_MAX +
-        " Min., also reichen 5 volle Tage. Nach 20 Sekunden ohne Eingabe hält die Uhr an, und ein Wort zählt höchstens 2 Minuten.",
+        " Min. Nach 20 Sekunden ohne Eingabe hält die Uhr an. Eine Aufgabe zählt höchstens 2 Minuten.",
     ),
     pin,
   );
@@ -442,18 +537,17 @@ function mediaDays(t: number, mon: number) {
       ),
     );
     const brought = media.days[day]?.min || 0;
+    const full = dayFull(media, day, t);
     if (day <= t)
-      cell.append(
-        mk("span", "smgot", "+" + brought + (dayFull(media, day) ? " ✓" : "")),
-      );
+      cell.append(mk("span", "smgot", "+" + brought + (full ? " ✓" : "")));
     cell.title =
       longDate(day) +
       ": " +
       minutes(media.days[day]?.ms || 0) +
-      " im Teich, +" +
+      " Übung, +" +
       brought +
       " Min. Medienzeit" +
-      (dayFull(media, day) ? ", der Tag ist voll" : "");
+      (full ? ", der Tag ist voll" : "");
     days.append(cell);
   }
   return days;

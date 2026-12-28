@@ -43,7 +43,7 @@ export interface Garden {
   market?: Market;
   /** the days of practice, by the day number of dayOf, see diaryOf */
   days?: Record<number, Day>;
-  /** the media time that the child earns in the pond, see mediaOf */
+  /** the media time that the child earns by practicing, see mediaOf */
   media?: Media;
 }
 

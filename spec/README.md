@@ -48,7 +48,7 @@ Das Spiel läuft im Browser: https://1xflower.woitaschek.de/
 | Wochenmarkt         | Französische Wörter                                        | [wochenmarkt.md](wochenmarkt.md) |
 | Sterne und Tagebuch | Übung an jedem Tag                                         | [sterne.md](sterne.md)           |
 | Für Eltern          | Überblick über das Lernen                                  | [eltern.md](eltern.md)           |
-| Medienzeit          | Zeit im Teich bringt Medienzeit, mit weicher Grenze        | [medienzeit.md](medienzeit.md)   |
+| Medienzeit          | Übungszeit auf die ausgewählten Bereiche aufteilen         | [medienzeit.md](medienzeit.md)   |
 
 ## Wörter in dieser Spec
 

@@ -247,15 +247,16 @@ h1 span {
   font-size: 0.85rem;
   font-weight: 700;
 }
-/* the media time in the pond: this week and today */
+/* the media time in the selected games */
 .mstrip {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 10px;
-  padding: 6px 12px;
+  gap: 4px 6px;
+  padding: 5px 8px;
   border: 2px solid color-mix(in srgb, var(--c-pond) 40%, var(--line));
   border-radius: 14px;
   font-size: 0.85rem;
@@ -313,6 +314,30 @@ h1 span {
 .mdays i.now {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
+}
+@container (max-width: 350px) {
+  /* Let the week total wrap within its column, keeping the days beside it
+     even with wide fallback fonts. */
+  .mstrip .mweek {
+    flex: 1 1 0;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .mstrip .mweek b {
+    font-size: 1rem;
+  }
+  .mstrip .mdays {
+    gap: 2px;
+  }
+  .mstrip .mdays i {
+    width: 1.8em;
+    font-size: 0.6rem;
+  }
+  .mstrip .mhint {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
 }
 .mgain {
   position: absolute;
@@ -2874,6 +2899,18 @@ body[data-mode="pond"] .hero .fl {
     font-size: min(calc(125cqi / var(--n, 7)), 2.6rem);
   }
 }
+/* Make room for the practice strip and the number pad on short tablets. */
+@media (min-width: 900px) and (min-height: 480px) and (max-height: 670px) and (orientation: landscape) {
+  .play:has(.mstrip:not([hidden])) {
+    gap: 6px;
+  }
+  body:is([data-mode="garden"], [data-mode="farm"])
+    .mstrip:not([hidden])
+    ~ .task
+    .scene {
+    display: none;
+  }
+}
 /* very low screens: the flower of the garden goes too */
 @media (min-width: 900px) and (min-height: 480px) and (max-height: 560px) and (orientation: landscape) {
   .scene {
@@ -3162,14 +3199,91 @@ body[data-mode="pond"] .hero .fl {
 }
 .smlabel {
   font-weight: 800;
-  min-width: 6.5em;
 }
 .smgoal {
   font-family: var(--display);
   font-weight: 600;
-  min-width: 5.5em;
+  min-width: 4.5em;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.smchoices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.smchoice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.smchoice:has([aria-pressed="true"]) {
+  border-color: var(--leaf);
+  background: color-mix(in srgb, var(--leaf) 7%, var(--card));
+}
+.smpick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink);
+  font: 700 0.95rem/1.2 var(--body);
+  text-align: left;
+  cursor: pointer;
+}
+.smpick:disabled {
+  cursor: default;
+}
+.smpick::before {
+  content: "";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.smpick[aria-pressed="true"]::before {
+  content: "✓" / "";
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: var(--leaf-ink);
+}
+.smpick small {
+  display: block;
+  color: var(--muted);
+}
+.smchoice .btn {
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  font-size: 1.1rem;
+}
+.smminutes {
+  min-width: 4em;
+  font-size: 0.9rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 380px) {
+  .smchoice:has(.btn) {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 10px;
+    padding: 0 0 8px;
+  }
+  .smchoice:has(.btn) .smpick {
+    flex-basis: 100%;
+  }
 }
 .sparents {
   border-top: 1px solid var(--line);

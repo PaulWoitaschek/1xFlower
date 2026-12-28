@@ -112,7 +112,7 @@ import {
   initPin,
   pinOpen,
   renderStrip,
-  wordShown,
+  taskShown,
 } from "./media";
 import { greetBloom } from "./life";
 import { confetti, heartsFromFlower, rainOnFlower, sparkle } from "./particles";
@@ -312,7 +312,7 @@ function newTask() {
   setFb("", hint());
   endRainbow();
   render();
-  if (pondMode()) wordShown();
+  taskShown();
   // the child must hear the word to write it, so the pond reads it also without sound
   if (pondMode()) speakTask();
   if (orchardMode()) speakOrchardTask();
@@ -1308,10 +1308,9 @@ export function start() {
   initFullscreen();
   initStars();
   initPin();
-  // the time of practice in the pond, while a word shows and nothing covers it
+  // Count practice only while the task is visible.
   initClock(
     () =>
-      pondMode() &&
       !document.hidden &&
       $("summary").hidden &&
       $("feed").hidden &&

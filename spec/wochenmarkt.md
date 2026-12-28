@@ -39,4 +39,4 @@ Bei eingeschaltetem Ton liest Juliette die Wörter und Aufträge auf Französisc
 - Eine Runde hat zehn Aufträge. Beim Rundgang kommen anfangs fünf neue Wörter auf zehn Aufträge. Beim Wechsel zu einem neuen Stand kann das Kind zuerst drei Bilder kennenlernen.
 - Ein Tipp oder ein falscher Versuch zeigt die Lösung. Das Kind beendet den Auftrag selbst. Es erhält fünf Punkte, die Serie endet und das Wort kommt bald wieder. Seine Stufe bleibt erhalten.
 - Selbst gelöste Aufträge bringen Punkte und erhöhen die Stufe wie auf der Obstwiese. Ab Stufe 4 ist das Wort sicher gelernt, frühestens am dritten Tag. Spätere Wiederholungen folgen den Abständen der Obstwiese.
-- Ein abgeschlossener Auftrag zählt einmal für Sterne, Tagebuch und Elternansicht. Die Medienzeit bleibt beim Teich.
+- Ein abgeschlossener Auftrag zählt einmal für Sterne, Tagebuch und Elternansicht. Wenn Eltern Französisch auswählen, zählt die Übungszeit auf dem Markt für die [Medienzeit](medienzeit.md).

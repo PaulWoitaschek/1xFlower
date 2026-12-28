@@ -332,6 +332,9 @@ body[data-mode="market"] :is(#task, #fb, #pad, #keys) {
   #marketGame {
     max-width: min(100%, max(350px, 110cqh - 158px));
   }
+  .mstrip:not([hidden]) + #marketGame {
+    max-width: min(100%, max(330px, 110cqh - 245px));
+  }
   #market > * {
     flex: none;
   }
